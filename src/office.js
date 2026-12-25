@@ -403,6 +403,27 @@ function buildRangeWing(p){
  return {setShell:v=>{shell.visible=v;upperWall.visible=v},equipmentPickables,chessSet,updateArcade,updateScore,celebrate,arcadeEndpoint,tokenPos:()=>tokenPos,rotateDisplay:step=>{turretAngle+=step},moveDrone:(axis,step)=>{dronePos=moveToy(dronePos,axis,step)},resetDrone:()=>{dronePos={x:0,y:2.46,z:1.15}}};
 
 }
+// Justus is a small, purely decorative hovering robotic companion. The grounded
+// navigation anchor is unchanged, so room boundaries and sliding doors still work.
+function justusDrone(p,a){
+ const base=group(p),body=group(base,0,1.10,0),pearl='#bdc4c2',graphite='#26323b',gold='#c5a66b';
+ const core=sphere(body,0,0,0,.28,pearl,.74);core.scale.z=1.07;core.material=new MeshStandardMaterial({color:pearl,metalness:.32,roughness:.36});
+ const belt=cyl(body,0,-.035,0,.284,.284,.095,graphite,32);belt.scale.z=1.07;
+ const lower=sphere(body,0,-.10,0,.205,graphite,.48);lower.scale.z=1.04;
+ const visor=box(body,0,.023,-.270,.29,.12,.035,graphite);visor.material=new MeshStandardMaterial({color:'#12292f',metalness:.28,roughness:.28});
+ for(const x of [-.072,.072]){const eye=box(body,x,.031,-.293,.075,.039,.015,'#6fddd1');eye.material=new THREE.MeshBasicMaterial({color:'#83f1dc'})}
+ const crest=cyl(body,0,.18,0,.10,.13,.025,gold,16);
+ const hoverLight=cyl(body,0,-.203,0,.096,.068,.023,'#61d9cc',16);hoverLight.material=new THREE.MeshBasicMaterial({color:'#73f1e1'});
+ const rings=[];
+ for(const x of [-.31,.31])for(const z of [-.18,.18]){
+   const g=group(body,x,.025,z);const ring=new Mesh(new THREE.TorusGeometry(.111,.027,8,20),new MeshStandardMaterial({color:gold,roughness:.31,metalness:.45}));ring.rotation.x=Math.PI/2;g.add(ring);
+   const glow=new Mesh(new THREE.TorusGeometry(.068,.012,6,16),new THREE.MeshBasicMaterial({color:'#7ee7d7'}));glow.rotation.x=Math.PI/2;g.add(glow);rings.push(glow);
+ }
+ const halo=new Mesh(new THREE.RingGeometry(.26,.32,36),new THREE.MeshBasicMaterial({color:gold,transparent:true,opacity:.68,side:THREE.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.position.y=.026;base.add(halo);halo.visible=false;
+ base.traverse(o=>{if(o.isMesh)o.userData.agentId=a.id});
+ function animate(t,moving,enabled,selected){body.position.y=1.10+(enabled?Math.sin(t*2.4)*.065:0);body.rotation.x=enabled&&moving?.09:0;body.rotation.z=enabled?Math.sin(t*1.7)*.033:0;for(let i=0;i<rings.length;i++){rings[i].rotation.z=enabled?t*(i%2?-1:1)*2:0}halo.visible=selected}
+ return {base,body,animate}
+}
 function person(p,a){const base=group(p);const body=group(base);const skin=a.skin;const owl=a.id==='lex';
  const suit={keith:'#23354b',lex:'#37404b',iris:'#24374b',themis:'#4d2937',chronos:'#34463d',athena:'#393047',secretary:'#31534f',justus:'#333f4a'}[a.id]||'#303b43';
  const accent={keith:'#a72842',lex:'#e5b958',iris:'#5c9ac5',themis:'#e4c0a4',chronos:'#88a67d',athena:'#bba4da',secretary:'#dfcdad',justus:'#b8a06c'}[a.id]||a.color;
@@ -514,7 +535,7 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{},o
  const secretary={...person(room,secretaryInfo),agent:secretaryInfo,d:{yaw:Math.PI},sitting:false};
  secretary.base.position.copy(vector(...SECRETARY_STOPS[0].point));secretary.base.scale.setScalar(.88);
  let secretaryIndex=0,secretaryWait=SECRETARY_STOPS[0].dwell,secretaryPath=[],secretaryLabel='At reception';
- const justusInfo=AGENTS.find(a=>a.id==='justus'),justus={...person(room,justusInfo),agent:justusInfo,sitting:false};justus.base.position.set(1.87,0,-2.93);justus.base.rotation.y=Math.PI;let companionOn=true,companionPath=[],companionClock=0;
+ const justusInfo=AGENTS.find(a=>a.id==='justus'),justus={...justusDrone(room,justusInfo),agent:justusInfo,sitting:false};justus.base.position.set(1.87,0,-2.93);justus.base.rotation.y=Math.PI;let companionOn=true,companionPath=[],companionClock=0;
  const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);owner.base.rotation.y=Math.PI;const ownerArmor=tacticalArmor(owner);ownerArmor.visible(false);const gear=makeArcadeGear(owner);
  const bow=group(owner.arms[0],-.02,-.32,-.15);const bowPts=[[-.02,-.46,0],[.12,-.28,0],[.18,0,0],[.12,.28,0],[-.02,.46,0]].map(p=>new Vector3(...p));const bowCurve=new THREE.CatmullRomCurve3(bowPts);bow.add(new Mesh(new THREE.TubeGeometry(bowCurve,18,.027,6,false),mat('#c4a069')));box(bow,-.02,0,0,.08,.15,.065,'#4a4e49');const bowString=new THREE.Line(new THREE.BufferGeometry().setFromPoints([bowPts[0],bowPts[4]]),new THREE.LineBasicMaterial({color:'#e3d6b0'}));bow.add(bowString);const arrowGlow=box(bow,.065,0,-.11,.035,.035,.32,'#9dd5c4');arrowGlow.material=new THREE.MeshBasicMaterial({color:'#9ce7c3'});bow.visible=false;
 let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const ownerGoal=desks.keith.seat;
@@ -604,11 +625,11 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const o
    if(companionPath.length){
      const target=companionPath[0],delta=target.clone().sub(jpos),len=delta.length();
      if(len<.055){if(routeStepClear(target.x,target.z,doorProgress)&&target.distanceTo(opos)>.66){jpos.copy(target);companionPath.shift()}}
-     else{const next=jpos.clone().addScaledVector(delta,Math.min(1,dt*2.35/len));if(routeStepClear(next.x,next.z,doorProgress)&&next.distanceTo(opos)>.66){jpos.copy(next);justus.base.rotation.y=Math.atan2(-delta.x,-delta.z);stand(justus,true,t)}else stand(justus,false,t)}
-   }else{stand(justus,false,t);justus.base.rotation.y=Math.atan2(jpos.x-opos.x,jpos.z-opos.z)}
- }else{companionPath=[];stand(justus,false,t)}
- const jEl=labels().justus;if(jEl){jEl.dataset.activity=companionOn&&motion?'Following · simulated':'Standing by · simulated';tmp.copy(jpos);tmp.y=1.83;tmp.project(camera);jEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';jEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
- host.dataset.justusArea=roomAt(jpos.x,jpos.z);host.dataset.justusDistance=jpos.distanceTo(opos).toFixed(2);
+     else{const next=jpos.clone().addScaledVector(delta,Math.min(1,dt*2.35/len));if(routeStepClear(next.x,next.z,doorProgress)&&next.distanceTo(opos)>.66){jpos.copy(next);justus.base.rotation.y=Math.atan2(-delta.x,-delta.z);justus.animate(t,true,motion,selected==='justus')}else justus.animate(t,false,motion,selected==='justus')}
+   }else{justus.animate(t,false,motion,selected==='justus');justus.base.rotation.y=Math.atan2(jpos.x-opos.x,jpos.z-opos.z)}
+ }else{companionPath=[];justus.animate(t,false,motion,selected==='justus')}
+ const jEl=labels().justus;if(jEl){jEl.dataset.activity=companionOn&&motion?'Hovering nearby · simulated':'Hovering in place · simulated';tmp.copy(jpos);tmp.y=justus.body.position.y+.48;tmp.project(camera);jEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';jEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
+ host.dataset.justusAvatar='floating-drone';host.dataset.justusHoverHeight=justus.body.position.y.toFixed(2);host.dataset.justusArea=roomAt(jpos.x,jpos.z);host.dataset.justusDistance=jpos.distanceTo(opos).toFixed(2);
  if(bow.visible&&!ownerMoving){owner.arms[0].rotation.x=-.72;owner.arms[0].rotation.z=-.13}else owner.arms[0].rotation.z=0;const newArea=roomAt(owner.base.position.x,owner.base.position.z);if(newArea!==area){area=newArea;host.dataset.area=area;onAreaChange(area)}gear.advance(area==='range'?now:Infinity);const fxOn=ribbons.advance(area==='range'?now:Infinity);host.dataset.arcadeEffect=fxOn?'active':'idle';if(area==='range'&&gear.kind()&&!ownerMoving){owner.arms[1].rotation.x=-.70;}const tokenPosition=rangeWing.updateArcade(dt,area==='range');if(area==='range'&&now-lastArcadeTick>60){onArcadeTick(tokenPosition);lastArcadeTick=now}if(firstPerson)updateFirstCamera();const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=!firstPerson&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  const secEl=labels().secretary;if(secEl){const sub=secEl.querySelector('span');if(sub&&sub.textContent!==secretaryLabel)sub.textContent=secretaryLabel;tmp.copy(secretary.base.position);tmp.y=secretary.sitting?1.43:1.63;tmp.project(camera);secEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';secEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  renderer.render(scene,camera)}raf=requestAnimationFrame(loop);
