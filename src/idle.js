@@ -1,10 +1,10 @@
 // Pure decorative animation planner; agent status is never changed here.
 export const IDLE_ACTIVITIES={
- chatLeft:{kind:'chat',x:-1.55,z:2.40,yaw:-Math.PI/2,label:'Chatting'},
- chatRight:{kind:'chat',x:.10,z:2.40,yaw:Math.PI/2,label:'Chatting'},
- coffee:{kind:'coffee',x:4.22,z:2.97,yaw:Math.PI,label:'Coffee break'},
- reading:{kind:'reading',x:3.90,z:-4.42,yaw:0,label:'Reading'},
- lounge:{kind:'lounge',x:4.40,z:4.84,yaw:Math.PI,label:'Relaxing'}
+ chatLeft:{kind:'chat',x:-1.55,z:1.83,yaw:-Math.PI/2,label:'Chatting'},
+ chatRight:{kind:'chat',x:.10,z:1.83,yaw:Math.PI/2,label:'Chatting'},
+ coffee:{kind:'coffee',x:4.49,z:2.65,yaw:Math.PI,label:'Coffee break'},
+ reading:{kind:'reading',x:3.90,z:-3.88,yaw:0,label:'Reading'},
+ lounge:{kind:'lounge',x:4.42,z:4.81,yaw:Math.PI,label:'Relaxing'}
 };
 export function planIdle(agents,epoch=0){
  const idle=agents.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id);
