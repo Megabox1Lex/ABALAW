@@ -4,3 +4,5 @@ test('only current verified activity is working',()=>assert.equal(effective(row,
 test('stale and absent are unknown',()=>{assert.equal(effective(row,now+360000),'unknown');assert.equal(effective(null,now),'unknown');assert.equal(effective({...row,expires_at:'invalid'},now),'unknown');});
 test('no live records means all agents unknown',()=>assert.ok(deriveRows([],'live',now).every(a=>a.status==='unknown')));
 test('even a preview parameter cannot fabricate activity',()=>assert.ok(deriveRows([],'demo').every(a=>a.status==='unknown')));
+
+test('Justus is a sixth independently verified agent, not inferred from animation',()=>{const rows=deriveRows([{id:'justus',...row}],'live',now);assert.equal(rows.length,6);assert.equal(rows.find(a=>a.id==='justus').status,'working');assert.equal(deriveRows([],'live',now).find(a=>a.id==='justus').status,'unknown')});

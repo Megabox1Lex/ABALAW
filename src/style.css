@@ -62,3 +62,5 @@ aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-track{background:#17
 .chess-square small{position:absolute;font-family:system-ui;font-size:8px;color:#33413c;opacity:.9;font-weight:800;line-height:1}.chess-square.dark small{color:#f3ebcb}.rank-label{left:2px;top:2px}.file-label{bottom:1px;right:2px}
 .chess-help{font-size:10px;color:#d1dacf;line-height:1.35}.chess-history{display:flex;flex-wrap:wrap;gap:5px;max-height:44px;overflow:auto;background:#233d3a;padding:5px;border-radius:5px;color:#dcccaa;font-size:11px}.chess-history b{color:#8ba99c;margin-right:3px}
 @media(max-width:680px){.arcade-panel.chess-open{width:235px;max-height:calc(100% - 78px)}.chess-piece{font-size:22px}.chess-status{font-size:11px}.chess-grid{border-width:2px}.chess-square small{font-size:7px}}
+.companion-toggle{position:absolute;z-index:8;top:58px;left:170px;padding:8px 11px;font-size:11px;font-weight:750;background:#17342eed;border-color:#b8a274;color:#f9edd1;box-shadow:0 3px 9px #2434}.companion-toggle[aria-pressed=true]{background:#3c5143;border-color:#b5a16e}
+@media(max-width:680px){.companion-toggle{top:40px;left:111px;padding:5px 6px;font-size:9px}}
