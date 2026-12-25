@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {AGENTS} from './status.js';
-import {companionRoute} from './follower.js';
+import {companionRoute,JUSTUS_RECEPTION} from './follower.js';
 import {planDeskFirst,DESK_CYCLE_SECONDS,DESK_PERIOD_SECONDS} from './idle.js';
 import {lookVector,walkingVector,dragLook} from './view.js';
 import {RANGE_OFFSET,RANGE_ENTRY,OFFICE_ENTRY,RANGE_PORTAL,FRONT_EDGE,roomAt} from './basement.js';
@@ -529,7 +529,7 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{},o
  const camera=new THREE.PerspectiveCamera(36,1,.1,120);camera.position.set(30.5,24.8,30.8);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(7.02,.45,0);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=5.5;controls.maxDistance=75;controls.maxPolarAngle=Math.PI/2.25;controls.minPolarAngle=.36;controls.enablePan=true;controls.update();
  const ambient=new THREE.HemisphereLight('#fff1d8','#6e6956',2.1);scene.add(ambient);const sun=new THREE.DirectionalLight('#ffe3ab',3.5);sun.position.set(1,18,13);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-29,right:29,top:29,bottom:-29,near:.1,far:65});sun.shadow.bias=-.00018;scene.add(sun);const fill=new THREE.DirectionalLight('#d0e3ff',1.1);fill.position.set(9,8,-7);scene.add(fill);
  const desks=buildRoom(room);function updateClock(){desks.clock()}updateClock();const chars={};AGENTS.filter(a=>!a.companion).forEach((a,i)=>{let model=person(room,a),d=desks[a.id];model.base.position.copy(d.seat);chars[a.id]={...model,d,agent:a,status:null,sitting:false,path:[],social:null,socialKey:''}});
- const justusInfo=AGENTS.find(a=>a.id==='justus'),justus={...justusDrone(room,justusInfo),agent:justusInfo,sitting:false};justus.base.position.set(1.87,0,-2.93);justus.base.rotation.y=Math.PI;let companionOn=true,companionPath=[],companionClock=0;
+ const justusInfo=AGENTS.find(a=>a.id==='justus'),justus={...justusDrone(room,justusInfo),agent:justusInfo,sitting:false};const justusHome=vector(...JUSTUS_RECEPTION);justus.base.position.copy(justusHome);justus.base.rotation.y=Math.PI;let companionOn=false,companionPath=[],companionClock=0;
  const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);owner.base.rotation.y=Math.PI;const ownerArmor=tacticalArmor(owner);ownerArmor.visible(false);const gear=makeArcadeGear(owner);
  const bow=group(owner.arms[0],-.02,-.32,-.15);const bowPts=[[-.02,-.46,0],[.12,-.28,0],[.18,0,0],[.12,.28,0],[-.02,.46,0]].map(p=>new Vector3(...p));const bowCurve=new THREE.CatmullRomCurve3(bowPts);bow.add(new Mesh(new THREE.TubeGeometry(bowCurve,18,.027,6,false),mat('#c4a069')));box(bow,-.02,0,0,.08,.15,.065,'#4a4e49');const bowString=new THREE.Line(new THREE.BufferGeometry().setFromPoints([bowPts[0],bowPts[4]]),new THREE.LineBasicMaterial({color:'#e3d6b0'}));bow.add(bowString);const arrowGlow=box(bow,.065,0,-.11,.035,.035,.32,'#9dd5c4');arrowGlow.material=new THREE.MeshBasicMaterial({color:'#9ce7c3'});bow.visible=false;
 let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const ownerGoal=desks.keith.seat;
@@ -603,9 +603,22 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const o
      if(len<.055){if(routeStepClear(target.x,target.z,doorProgress)&&target.distanceTo(opos)>.66){jpos.copy(target);companionPath.shift()}}
      else{const next=jpos.clone().addScaledVector(delta,Math.min(1,dt*2.35/len));if(routeStepClear(next.x,next.z,doorProgress)&&next.distanceTo(opos)>.66){jpos.copy(next);justus.base.rotation.y=Math.atan2(-delta.x,-delta.z);justus.animate(t,true,motion,selected==='justus')}else justus.animate(t,false,motion,selected==='justus')}
    }else{justus.animate(t,false,motion,selected==='justus');justus.base.rotation.y=Math.atan2(jpos.x-opos.x,jpos.z-opos.z)}
+ }else if(!companionOn){
+   // Reception is the default parking station; Return uses the same door-aware scenic path.
+   if(!motion){companionPath=[];jpos.copy(justusHome)}
+   else if(jpos.distanceTo(justusHome)>.055){
+    if(!companionPath.length)companionPath=walkRoute(jpos,justusHome);
+    if(companionPath.length){
+     const target=companionPath[0],delta=target.clone().sub(jpos),len=delta.length();
+     if(len<.055){if(routeStepClear(target.x,target.z,doorProgress)){jpos.copy(target);companionPath.shift()}}
+     else{const next=jpos.clone().addScaledVector(delta,Math.min(1,dt*2.35/len));if(routeStepClear(next.x,next.z,doorProgress)&&next.distanceTo(opos)>.66){jpos.copy(next);justus.base.rotation.y=Math.atan2(-delta.x,-delta.z)}}
+    }
+   }else{companionPath=[];justus.base.rotation.y=Math.PI}
+   justus.animate(t,companionPath.length>0,motion,selected==='justus')
  }else{companionPath=[];justus.animate(t,false,motion,selected==='justus')}
- const jEl=labels().justus;if(jEl){jEl.dataset.activity=companionOn&&motion?'Hovering nearby · simulated':'Hovering in place · simulated';tmp.copy(jpos);tmp.y=justus.body.position.y+.48;tmp.project(camera);jEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';jEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
- host.dataset.justusAvatar='floating-drone';host.dataset.justusHoverHeight=justus.body.position.y.toFixed(2);host.dataset.justusArea=roomAt(jpos.x,jpos.z);host.dataset.justusDistance=jpos.distanceTo(opos).toFixed(2);
+ const atReception=jpos.distanceTo(justusHome)<.08;
+ const jEl=labels().justus;if(jEl){jEl.dataset.activity=companionOn?(motion?'Hovering nearby · simulated':'Hovering in place · simulated'):(atReception?'At reception · simulated':'Returning to reception · simulated');tmp.copy(jpos);tmp.y=justus.body.position.y+.48;tmp.project(camera);jEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';jEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
+ host.dataset.justusAvatar='floating-drone';host.dataset.justusLocation=atReception?'reception':companionOn?'following':'returning';host.dataset.justusHoverHeight=justus.body.position.y.toFixed(2);host.dataset.justusArea=roomAt(jpos.x,jpos.z);host.dataset.justusDistance=jpos.distanceTo(opos).toFixed(2);
  if(bow.visible&&!ownerMoving){owner.arms[0].rotation.x=-.72;owner.arms[0].rotation.z=-.13}else owner.arms[0].rotation.z=0;const newArea=roomAt(owner.base.position.x,owner.base.position.z);if(newArea!==area){area=newArea;host.dataset.area=area;onAreaChange(area)}gear.advance(area==='range'?now:Infinity);const fxOn=ribbons.advance(area==='range'?now:Infinity);host.dataset.arcadeEffect=fxOn?'active':'idle';if(area==='range'&&gear.kind()&&!ownerMoving){owner.arms[1].rotation.x=-.70;}const tokenPosition=rangeWing.updateArcade(dt,area==='range');if(area==='range'&&now-lastArcadeTick>60){onArcadeTick(tokenPosition);lastArcadeTick=now}if(firstPerson)updateFirstCamera();const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=!firstPerson&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  renderer.render(scene,camera)}raf=requestAnimationFrame(loop);
  function zoom(f){camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update()}

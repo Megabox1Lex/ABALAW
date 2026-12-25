@@ -1,6 +1,7 @@
 import {blocked,segmentClear,route} from './navigation.js';
 import {roomAt} from './basement.js';
 // Decorative companion navigation only; independent of actual assignment status.
+export const JUSTUS_RECEPTION=[-4.78,2.13];
 const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export function companionRoute(from,owner,yaw,occupied=[]){
  if(blocked(...from))return [];
