@@ -1,20 +1,36 @@
 // Shared world geometry: glass partitions and furniture are both collision surfaces.
+export const CEILING=3.50;
+const wall=(x1,z1,x2,z2)=>({x1,z1,x2,z2,h:CEILING});
 export const partitions=[
- {x1:-1.68,z1:-5.40,x2:-1.68,z2:-.32,h:1.76}, // shared boardroom / partner side wall
- {x1:-1.68,z1:1.20,x2:-1.68,z2:1.64,h:1.45},
- {x1:-6.90,z1:1.64,x2:-5.25,z2:1.64,h:1.45},
- {x1:-4.72,z1:1.64,x2:-3.55,z2:1.64,h:1.45},
- {x1:2.38,z1:-5.40,x2:2.38,z2:-1.72,h:1.76}, // partner right wall
- {x1:-1.68,z1:-1.72,x2:-.92,z2:-1.72,h:2.18},
- {x1:1.02,z1:-1.72,x2:2.38,z2:-1.72,h:2.18},
- {x1:-2.85,z1:1.90,x2:-2.85,z2:3.35,h:1.47}, // reception side
- {x1:-2.85,z1:4.52,x2:-2.85,z2:5.39,h:1.47},
- {x1:2.75,z1:2.42,x2:2.75,z2:3.32,h:1.47}, // pantry side
- {x1:2.75,z1:4.52,x2:2.75,z2:5.39,h:1.47},
- {x1:2.75,z1:2.42,x2:3.97,z2:2.42,h:1.47},
- {x1:5.28,z1:2.42,x2:6.85,z2:2.42,h:1.47}
+ wall(-1.68,-5.40,-1.68,-.42), // boardroom / partner shared wall
+ wall(-1.68,1.32,-1.68,1.64),
+ wall(-6.90,1.64,-1.68,1.64), // boardroom front / reception back
+ wall(2.38,-5.40,2.38,-.40), // shared manager / partner wall
+ wall(-1.68,-1.72,-.92,-1.72),
+ wall(1.02,-1.72,2.38,-1.72),
+ wall(2.38,-.40,3.38,-.40), // Lex's office front
+ wall(5.30,-.40,6.85,-.40),
+ wall(6.85,-5.40,6.85,-.40),
+ wall(-2.85,1.64,-2.85,3.28), // reception right
+ wall(-2.85,4.76,-2.85,5.39),
+ wall(-6.90,5.39,-2.85,5.39),
+ wall(2.75,2.42,2.75,3.24), // coffee room left
+ wall(2.75,4.76,2.75,5.39),
+ wall(2.75,2.42,3.86,2.42),
+ wall(5.42,2.42,6.85,2.42),
+ wall(6.85,2.42,6.85,5.39),
+ wall(2.75,5.39,6.85,5.39)
 ];
-export const door={x:.05,z:-1.72,halfWidth:.97,height:2.18};
+export const doors=[
+ {id:'partner',label:'MANAGING PARTNER',x:.05,z:-1.72,axis:'x',halfWidth:.97,height:2.42},
+ {id:'boardroom',label:'BOARDROOM',x:-1.68,z:.45,axis:'z',halfWidth:.87,height:2.42},
+ {id:'lex',label:'LEX • OFFICE MANAGER',x:4.34,z:-.40,axis:'x',halfWidth:.96,height:2.42},
+ {id:'reception',label:'RECEPTION',x:-2.85,z:4.02,axis:'z',halfWidth:.74,height:2.42},
+ {id:'coffee-side',label:'PANTRY',x:2.75,z:4.00,axis:'z',halfWidth:.76,height:2.42},
+ {id:'coffee-front',label:'COFFEE BAR',x:4.64,z:2.42,axis:'x',halfWidth:.78,height:2.42},
+ {id:'main',label:'',x:-6.91,z:3.72,axis:'z',halfWidth:.74,height:2.27,exterior:true}
+];
+export const door=doors[0]; // compatibility for the principal entrance
 const wallRects=partitions.map(p=>({x1:Math.min(p.x1,p.x2)-.035,x2:Math.max(p.x1,p.x2)+.035,z1:Math.min(p.z1,p.z2)-.035,z2:Math.max(p.z1,p.z2)+.035}));
 export const furniture=[
  {x1:-4.79,x2:-3.21,z1:-3.49,z2:1.39},
@@ -32,14 +48,19 @@ export const obstacles=[...furniture,...wallRects];
 export const chairCenters=[[-5.33,.23],[-5.33,-2.33],[-2.67,.23],[-2.67,-2.33],[4.35,-2.63],[0,-4.63],[-4.78,1.88],[4.42,4.81],[5.47,4.81]];
 const inside=(r,x,z,pad)=>x>=r.x1-pad&&x<=r.x2+pad&&z>=r.z1-pad&&z<=r.z2+pad;
 export function blocked(x,z,pad=.19){return x<-6.75+pad||x>6.75-pad||z<-5.28+pad||z>5.36-pad||obstacles.some(r=>inside(r,x,z,pad))}
-export function doorBlocked(x,z,openness,pad=.19){
- if(Math.abs(z-door.z)>.065+pad||Math.abs(x-door.x)>door.halfWidth+pad)return false;
- return Math.abs(x-door.x)+pad>door.halfWidth*Math.max(0,Math.min(1,openness));
+function localDoor(d,x,z){return d.axis==='z'?[z-d.z,x-d.x]:[x-d.x,z-d.z]}
+export function doorBlocked(x,z,openness,pad=.19,d=door){
+ const [along,normal]=localDoor(d,x,z);
+ if(Math.abs(normal)>.065+pad||Math.abs(along)>d.halfWidth+pad)return false;
+ return Math.abs(along)+pad>d.halfWidth*Math.max(0,Math.min(1,openness));
 }
-export function doorShouldOpen(points){return points.some(([x,z])=>Math.abs(x-door.x)<1.50&&Math.abs(z-door.z)<1.28)}
-export function approachDoor(progress,open,dt){return Math.max(0,Math.min(1,progress+(open?1:-1)*Math.max(0,dt)*2.55))}
+export function doorsBlocked(x,z,progress,pad=.19){return doors.some((d,i)=>doorBlocked(x,z,progress[i]??0,pad,d))}
+export function doorShouldOpen(points,d=door){return points.some(([x,z])=>{const [along,normal]=localDoor(d,x,z);return Math.abs(along)<d.halfWidth+.36&&Math.abs(normal)<.95})}
+export function approachDoor(progress,open,dt){return Math.max(0,Math.min(1,progress+(open?1:-1)*Math.max(0,dt)*2.75))}
+export function advanceDoors(states,points,dt){return doors.map((d,i)=>{const prev=states[i]||{hold:0,progress:0};const hold=doorShouldOpen(points,d)?1.2:Math.max(0,prev.hold-dt);return {hold,progress:approachDoor(prev.progress,hold>0,dt)}})}
 export function manualBlocked(x,z,openness,avatarPoints=[],pad=.20){
- return blocked(x,z,pad)||doorBlocked(x,z,openness,pad)||chairCenters.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.42+pad)||avatarPoints.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.54);
+ const movingDoor=Array.isArray(openness)?doorsBlocked(x,z,openness,pad):doorBlocked(x,z,openness,pad);
+ return blocked(x,z,pad)||movingDoor||chairCenters.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.42+pad)||avatarPoints.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.54);
 }
 const step=.20,minX=-6.5,minZ=-5,nx=66,nz=52;
 const cell=(i,j)=>[minX+i*step,minZ+j*step];

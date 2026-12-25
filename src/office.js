@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {AGENTS} from './status.js';
 import {planIdle} from './idle.js';
 import {displayManila} from './clock.js';
-import {route as routeXY,blocked,partitions,door,doorBlocked,doorShouldOpen,approachDoor,manualBlocked} from './navigation.js';
+import {route as routeXY,blocked,partitions,doors,CEILING,doorsBlocked,advanceDoors,manualBlocked} from './navigation.js';
 const {BoxGeometry,MeshStandardMaterial,Mesh,Group,Vector3,Color}=THREE;
 const materials=new Map();
 function mat(color,roughness=.85){const k=color+roughness;if(!materials.has(k))materials.set(k,new MeshStandardMaterial({color,roughness}));return materials.get(k)}
@@ -122,22 +122,29 @@ function panoramicWindow(p,x,z,w,angle,texture){const g=group(p,x,0,z);g.rotatio
  const n=Math.ceil(w/1.35);for(let i=0;i<=n;i++)box(g,-w/2+i*w/n,1.91,.08,.085,3.1,.16,frame);
  box(g,0,.12,.065,w,.24,.19,'#2f3a3e');return pane;
 }
-const glassMat=new THREE.MeshPhysicalMaterial({color:'#aad5d9',transparent:true,opacity:.13,roughness:.13,metalness:.04,side:THREE.DoubleSide,depthWrite:false});
-function pane(p,w,h){const frame='#526469';const mesh=new Mesh(new THREE.BoxGeometry(w-.05,h-.08,.028),glassMat);mesh.position.y=h/2;mesh.renderOrder=5;p.add(mesh);
- for(const x of [-w/2,w/2])box(p,x,h/2,0,.041,h,.042,frame);
- box(p,0,.025,0,w,.055,.065,frame);box(p,0,h-.025,0,w,.05,.055,'#6e7773');
- // translucent safety marking, with fine brass line.
- const mark=new Mesh(new THREE.PlaneGeometry(w-.08,.055),new THREE.MeshBasicMaterial({color:'#e3f1ed',transparent:true,opacity:.60,side:THREE.DoubleSide,depthWrite:false}));mark.position.set(0,.95,.022);mark.renderOrder=6;p.add(mark);
+const glassMat=new THREE.MeshPhysicalMaterial({color:'#badfe1',transparent:true,opacity:.085,roughness:.10,metalness:.035,side:THREE.DoubleSide,depthWrite:false});
+function pane(p,w,h,y0=0,marking=true){const frame='#68777a';const mesh=new Mesh(new THREE.BoxGeometry(Math.max(.015,w-.045),Math.max(.015,h-.055),.023),glassMat);mesh.position.y=y0+h/2;mesh.renderOrder=5;p.add(mesh);
+ for(const x of [-w/2,w/2])box(p,x,y0+h/2,0,.034,h,.037,frame);
+ box(p,0,y0+.019,0,w,.039,.05,frame);box(p,0,y0+h-.019,0,w,.039,.05,'#758481');
+ if(marking){const mark=new Mesh(new THREE.PlaneGeometry(Math.max(.02,w-.055),.045),new THREE.MeshBasicMaterial({color:'#e3f1ed',transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}));mark.position.set(0,y0+.95,.018);mark.renderOrder=6;p.add(mark)}
 }
 function glassRooms(p){
- for(const r of partitions){const dx=r.x2-r.x1,dz=r.z2-r.z1,w=Math.hypot(dx,dz);const g=group(p,(r.x1+r.x2)/2,0,(r.z1+r.z2)/2);g.rotation.y=-Math.atan2(dz,dx);pane(g,w,r.h)}
- const g=group(p,door.x,0,door.z);
- // Twin moving leaves on a visible, polished overhead sliding track.
- box(g,0,door.height+.05,0,3.72,.10,.11,'#536268');box(g,0,door.height+.11,0,3.72,.035,.10,brass);
- const leaves=[group(g,-door.halfWidth/2,0,.045),group(g,door.halfWidth/2,0,.045)];
- leaves.forEach((l,i)=>{pane(l,door.halfWidth,door.height);box(l,i===0?.35:-.35,1.09,.045,.035,.32,.05,'#ac9d75')});
- const indicator=box(g,0,door.height+.12,.06,.29,.055,.06,'#9db49a');const closedMat=mat('#d5b273'),openMat=mat('#77c78c');
- return value=>{leaves[0].position.x=-door.halfWidth/2-door.halfWidth*value;leaves[1].position.x=door.halfWidth/2+door.halfWidth*value;indicator.material=value>.95?openMat:closedMat};
+ // Continuous ceiling-height fixed glazing, with restrained mullions and no opaque ceiling to obstruct the isometric view.
+ for(const r of partitions){const dx=r.x2-r.x1,dz=r.z2-r.z1,w=Math.hypot(dx,dz);const g=group(p,(r.x1+r.x2)/2,0,(r.z1+r.z2)/2);g.rotation.y=-Math.atan2(dz,dx);const n=Math.max(1,Math.ceil(w/1.85));for(let i=0;i<n;i++){const panel=group(g,-w/2+(i+.5)*w/n);pane(panel,w/n,r.h)}}
+ const sliders=doors.map(d=>{
+  const g=group(p,d.x,0,d.z);g.rotation.y=d.axis==='z'?-Math.PI/2:0;
+  // Fixed glass transom reaches the ceiling; each door has independent moving leaves and a presence sensor.
+  pane(g,d.halfWidth*2,CEILING-d.height,d.height,false);
+  box(g,0,d.height+.035,0,d.halfWidth*2+.20,.075,.11,'#536268');
+  box(g,0,d.height+.095,0,d.halfWidth*2+.20,.034,.10,brass);
+  const leaves=[group(g,-d.halfWidth/2,0,.042),group(g,d.halfWidth/2,0,.042)];
+  leaves.forEach((l,i)=>{pane(l,d.halfWidth,d.height);box(l,i===0?d.halfWidth*.36:-d.halfWidth*.36,1.09,.045,.034,.30,.05,'#a79a76')});
+  // Small wayfinding plaque is fixed to the transom, not the moving door.
+  if(d.label)sign(g,d.label,0,d.height+.30,d.axis==='z'?-.044:.044,Math.min(1.62,d.halfWidth*1.88),.20,d.axis==='z'?Math.PI:0);
+  const indicator=box(g,0,d.height+.13,.07,.18,.042,.035,'#d5b273');const closedMat=mat('#d5b273'),openMat=mat('#77c78c');
+  return value=>{leaves[0].position.x=-d.halfWidth/2-d.halfWidth*value;leaves[1].position.x=d.halfWidth/2+d.halfWidth*value;indicator.material=value>.95?openMat:closedMat}
+ });
+ return values=>sliders.forEach((set,i)=>set(values[i]??0));
 }
 function buildRoom(p){
  box(p,0,-.30,0,14.2,.55,11.3,'#32393b');
@@ -151,7 +158,7 @@ function buildRoom(p){
  for(let i=-7;i<=7;i++)box(p,i*.23,1.78,-5.39,.045,3.45,.04,'#755e44');
  box(p,0,2.61,-5.31,3.12,1.22,.10,'#353a3c');const logo=new Mesh(new THREE.PlaneGeometry(2.96,.78),new THREE.MeshBasicMaterial({map:logoTexture(),transparent:true}));logo.position.set(0,2.69,-5.245);p.add(logo);box(p,0,1.99,-5.24,2.48,.035,.03,brass);
  // Entrance wall, brushed bronze door, and a low executive credenza.
- box(p,-7.02,1.76,4.14,.19,3.52,2.93,'#b9b8af');box(p,-6.89,1.10,3.72,.12,2.20,1.30,'#4b4a44');box(p,-6.79,1.10,4.12,.045,.27,.055,brass);
+ box(p,-7.02,1.76,2.8275,.19,3.52,.305,'#b9b8af');box(p,-7.02,1.76,5.0325,.19,3.52,1.145,'#b9b8af');
  box(p,4.56,.40,-4.98,3.05,.79,.68,'#4c3d33');box(p,4.56,.83,-4.98,3.12,.10,.74,'#dedbd1');for(let j=-2;j<=2;j++)box(p,4.56+j*.56,.45,-4.61,.44,.62,.035,'#745c47');books(p,4.12,.88,-4.96,1.45);box(p,5.58,.99,-4.97,.37,.2,.26,'#68797a');
  // Digital clock uses the same live Philippine time as the header.
  const clock=digitalClock(p);executiveCarpet(p);waitingArea(p);coffee(p);reception(p);
@@ -210,17 +217,17 @@ export function makeOffice(host,{onSelect,getAgents,labels}){
   else if(act.kind==='reading'){c.book.visible=true;c.arms[0].rotation.x=-.85;c.arms[1].rotation.x=-.85;c.head.rotation.x=.23+Math.sin(t*.7)*.035;c.book.rotation.x=.14+Math.sin(t*.9)*.025}
   else if(act.kind==='lounge'){c.sitting=true;c.body.position.y=-.04;c.legs.forEach(l=>l.rotation.x=-Math.PI/2.6);c.arms.forEach(a=>a.rotation.x=-.22);c.head.rotation.x=Math.sin(t*.6)*.05}
  }
- let prev=performance.now(),last=0,doorProgress=0,doorHold=0;const tmp=new Vector3();let socialEpoch=-1,socialRoster='',socialPlan={};function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.06);prev=now;const t=now/1000;const positions=[owner.base.position,...Object.values(chars).map(c=>c.base.position)];if(doorShouldOpen(positions.map(p=>[p.x,p.z])))doorHold=1.5;else doorHold=Math.max(0,doorHold-dt);doorProgress=approachDoor(doorProgress,doorHold>0,dt);desks.setDoor(doorProgress);controls.update();if(now-last>1000){setLighting(lightMode);updateClock();last=now};const states=getAgents();const epoch=Math.floor(t/24),roster=states.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id).join(',');if(epoch!==socialEpoch||roster!==socialRoster){socialEpoch=epoch;socialRoster=roster;socialPlan=planIdle(states,epoch)}for(const a of states){const c=chars[a.id];if(!c)continue;let s=a.status;
+ let prev=performance.now(),last=0,doorStates=doors.map(()=>({progress:0,hold:0})),doorProgress=doors.map(()=>0);const tmp=new Vector3();let socialEpoch=-1,socialRoster='',socialPlan={};function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.06);prev=now;const t=now/1000;const positions=[owner.base.position,...Object.values(chars).map(c=>c.base.position)];doorStates=advanceDoors(doorStates,positions.map(p=>[p.x,p.z]),dt);doorProgress=doorStates.map(d=>d.progress);desks.setDoor(doorProgress);controls.update();if(now-last>1000){setLighting(lightMode);updateClock();last=now};const states=getAgents();const epoch=Math.floor(t/24),roster=states.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id).join(',');if(epoch!==socialEpoch||roster!==socialRoster){socialEpoch=epoch;socialRoster=roster;socialPlan=planIdle(states,epoch)}for(const a of states){const c=chars[a.id];if(!c)continue;let s=a.status;
   if(c.status!==s){c.status=s;c.path=[];c.social=null;c.socialKey='';if(s==='working'||s==='waiting'||s==='attention'){c.path=routeToDesk(c.base.position,c.d);if(c.base.position.distanceTo(c.d.seat)<.08)c.path=[]}}const act=socialPlan[a.id];if(act&&(s==='idle'||s==='completed')){const key=act.kind+act.x+act.z;if(c.socialKey!==key){c.socialKey=key;c.social=act;c.path=routeSocial(c,act)}}
   if(!motion){if(s==='working'||s==='waiting'||s==='attention'){c.base.position.copy(c.d.seat);seat(c,s,0)}else stand(c,false,0)}
-  else if(c.path.length){const target=c.path[0],delta=tmp.copy(target).sub(c.base.position);const len=delta.length();if(len<.06){c.base.position.copy(target);c.path.shift()}else{const angle=Math.atan2(-delta.x,-delta.z);c.base.rotation.y=angle;const next=c.base.position.clone().addScaledVector(delta,Math.min(dt*1.75/len,1));if(!doorBlocked(next.x,next.z,doorProgress))c.base.position.copy(next)}stand(c,true,t)}
+  else if(c.path.length){const target=c.path[0],delta=tmp.copy(target).sub(c.base.position);const len=delta.length();if(len<.06){c.base.position.copy(target);c.path.shift()}else{const angle=Math.atan2(-delta.x,-delta.z);c.base.rotation.y=angle;const next=c.base.position.clone().addScaledVector(delta,Math.min(dt*1.75/len,1));if(!doorsBlocked(next.x,next.z,doorProgress))c.base.position.copy(next)}stand(c,true,t)}
   else if(['working','waiting','attention'].includes(s)){seat(c,s,t)}
   else if(c.social&&(s==='idle'||s==='completed')&&Math.hypot(c.base.position.x-c.social.x,c.base.position.z-c.social.z)<.2){interact(c,c.social,t)}else{stand(c,false,t)}
   const el=labels()[a.id];if(el){el.dataset.activity=(motion&&c.social&&['idle','completed'].includes(s)&&!c.path.length)?c.social.label:'';tmp.copy(c.base.position);tmp.y=c.sitting?1.65:1.83;tmp.project(camera);const w=host.clientWidth,h=host.clientHeight;el.style.transform='translate('+((tmp.x+1)*.5*w)+'px,'+((1-tmp.y)*.5*h)+'px) translate(-50%,-100%)';el.style.display=(tmp.z<1&&tmp.x>=-1&&tmp.x<=1&&tmp.y>=-1&&tmp.y<=1)?'flex':'none'}
  }
  const ownerMoving=keys.size>0||ownerPath.length>0;
  if(keys.size){const dx=Number(keys.has('d'))-Number(keys.has('a')),dz=Number(keys.has('s'))-Number(keys.has('w'));if(dx||dz){const v=new Vector3(dx,0,dz).normalize();const pos=owner.base.position.clone().addScaledVector(v,dt*2.4);pos.x=THREE.MathUtils.clamp(pos.x,-6.4,6.4);pos.z=THREE.MathUtils.clamp(pos.z,-4.8,5.1);const avatarPoints=Object.values(chars).map(c=>[c.base.position.x,c.base.position.z]);const stop=(x,z)=>manualBlocked(x,z,doorProgress,avatarPoints,.20);if(!stop(pos.x,pos.z))owner.base.position.copy(pos);else{if(!stop(pos.x,owner.base.position.z))owner.base.position.x=pos.x;if(!stop(owner.base.position.x,pos.z))owner.base.position.z=pos.z}owner.base.rotation.y=Math.atan2(-v.x,-v.z)}}
- else if(ownerPath.length){const dst=ownerPath[0],v=dst.clone().sub(owner.base.position),len=v.length();if(len<.06){owner.base.position.copy(dst);ownerPath.shift()}else{owner.base.rotation.y=Math.atan2(-v.x,-v.z);const next=owner.base.position.clone().addScaledVector(v,Math.min(dt*1.85/len,1));if(!doorBlocked(next.x,next.z,doorProgress))owner.base.position.copy(next)}}
+ else if(ownerPath.length){const dst=ownerPath[0],v=dst.clone().sub(owner.base.position),len=v.length();if(len<.06){owner.base.position.copy(dst);ownerPath.shift()}else{owner.base.rotation.y=Math.atan2(-v.x,-v.z);const next=owner.base.position.clone().addScaledVector(v,Math.min(dt*1.85/len,1));if(!doorsBlocked(next.x,next.z,doorProgress))owner.base.position.copy(next)}}
  if(ownerDesk&&!ownerPath.length&&owner.base.position.distanceTo(ownerGoal)<.10){ownerSitting=true;owner.base.position.copy(ownerGoal);owner.base.rotation.y=desks.keith.yaw;owner.body.position.y=-.11;owner.legs.forEach(l=>l.rotation.x=-Math.PI/2.45);owner.arms.forEach(a=>a.rotation.x=-.55)}else{ownerSitting=false;owner.body.position.y=ownerMoving?Math.abs(Math.sin(t*8))*.035:0;owner.legs.forEach((l,i)=>l.rotation.x=ownerMoving?Math.sin(t*9+i*Math.PI)*.48:0);owner.arms.forEach((a,i)=>a.rotation.x=ownerMoving?-Math.sin(t*9+i*Math.PI)*.35:0)}
  const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  renderer.render(scene,camera)}raf=requestAnimationFrame(loop);
