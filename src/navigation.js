@@ -41,7 +41,8 @@ export const furniture=[
  {x1:-6.25,x2:-5.40,z1:4.30,z2:5.20},
  {x1:-5.19,x2:-4.37,z1:4.39,z2:5.11},
  {x1:-4.16,x2:-3.31,z1:4.30,z2:5.20},
- {x1:2.99,x2:6.12,z1:-5.36,z2:-4.60}
+ {x1:2.99,x2:6.12,z1:-5.36,z2:-4.60},
+ {x1:-.32,x2:1.02,z1:2.88,z2:4.22} // circular common-area table
 ];
 export const obstacles=[...furniture,...wallRects];
 // Agent seats are entered on purpose, but manual navigation treats the chairs as furniture.

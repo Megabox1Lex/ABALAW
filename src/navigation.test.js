@@ -15,3 +15,4 @@ test('every entrance has its own sensor, collision and opening timeline',()=>{fo
 test('multiple doors open independently and closed doors retain collision',()=>{const a=doors.findIndex(d=>d.id==='lex'),b=doors.findIndex(d=>d.id==='reception');const next=advanceDoors(doors.map(()=>({progress:0,hold:0})),[[4.34,.2]],1).map(s=>s.progress);assert.equal(next[a],1);assert.equal(next[b],0);assert.equal(doorsBlocked(4.34,-.4,next),false);assert.equal(doorsBlocked(-2.85,4.02,next),true)});
 
 test('partner and Lex entrances align with matching width',()=>{const p=doors.find(d=>d.id==='partner'),l=doors.find(d=>d.id==='lex');assert.equal(p.z,l.z);assert.equal(p.halfWidth,l.halfWidth)});
+test('round statement table blocks walking while the common hallway remains reachable',()=>{assert.ok(blocked(.35,3.55));valid([-2.25,3.55],[2.15,3.55])});
