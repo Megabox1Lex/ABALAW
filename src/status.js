@@ -6,7 +6,6 @@ export const AGENTS = [
   {id:'athena',name:'Athena',role:'Teaching & coaching',color:'#9d82c5',desk:[4.45,.65],skin:'#e9bfa3'}
 ];
 export const LABELS={working:'Working',waiting:'Waiting',attention:'Needs attention',completed:'Completed',idle:'Idle',unknown:'Unknown'};
-export const DEMO = {lex:'working',iris:'working',themis:'working',chronos:'idle',athena:'idle'};
 export function effective(row,now=Date.now()){
   if(!row || !Object.hasOwn(LABELS,row.status) || !row.last_verified_at || !row.expires_at) return 'unknown';
   const t=Date.parse(row.last_verified_at),expiry=Date.parse(row.expires_at);
@@ -14,5 +13,5 @@ export function effective(row,now=Date.now()){
   return row.status;
 }
 export function deriveRows(rows,mode,now=Date.now()){
-  return AGENTS.map(a=>{const row=rows.find(r=>r.id===a.id);return {...a,status:mode==='demo'?DEMO[a.id]:effective(row,now),category:mode==='demo'?(DEMO[a.id]==='working'?'Sample task':null):row?.task_category??null,last:mode==='demo'?null:row?.last_verified_at??null}});
+  return AGENTS.map(a=>{const row=rows.find(r=>r.id===a.id);return {...a,status:effective(row,now),last:row?.last_verified_at??null}});
 }

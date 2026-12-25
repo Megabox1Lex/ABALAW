@@ -3,4 +3,4 @@ const now=Date.parse('2026-12-25T05:00:00Z');const row={status:'working',last_ve
 test('only current verified activity is working',()=>assert.equal(effective(row,now),'working'));
 test('stale and absent are unknown',()=>{assert.equal(effective(row,now+360000),'unknown');assert.equal(effective(null,now),'unknown');assert.equal(effective({...row,expires_at:'invalid'},now),'unknown');});
 test('no live records means all agents unknown',()=>assert.ok(deriveRows([],'live',now).every(a=>a.status==='unknown')));
-test('preview simulations remain confined to demo mode',()=>assert.ok(deriveRows([],'demo').some(a=>a.status==='working')));
+test('even a preview parameter cannot fabricate activity',()=>assert.ok(deriveRows([],'demo').every(a=>a.status==='unknown')));
