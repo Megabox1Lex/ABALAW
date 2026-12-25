@@ -33,3 +33,10 @@ test('armory display destinations and all return paths remain clear',()=>{
  for(const point of points){valid(RANGE_ENTRY,point);valid(point,OFFICE_ENTRY)}
  for(const [x,z] of [[-1.78,-4.8],[-2.05,3.85],[3.65,2.36],[2.6,-4.72]])assert.ok(blocked(x+RANGE_OFFSET,z));
 });
+
+import {GARDEN_ENTRY,HANGAR_ENTRY,ROOF_PORTAL,ROOF_END,roomAt} from './basement.js';
+test('garden and hangar connect to the original rooms and each other',()=>{
+ for(const [a,b] of [[OFFICE_ENTRY,GARDEN_ENTRY],[RANGE_ENTRY,HANGAR_ENTRY],[GARDEN_ENTRY,HANGAR_ENTRY],[HANGAR_ENTRY,OFFICE_ENTRY]]){valid(a,b);valid(b,a)}
+ assert.equal(roomAt(...GARDEN_ENTRY),'garden');assert.equal(roomAt(...HANGAR_ENTRY),'hangar');
+ assert.ok(blocked(0,11.65));assert.ok(blocked(RANGE_OFFSET,11.65));assert.ok(!blocked(ROOF_PORTAL.x,ROOF_PORTAL.z));assert.ok(blocked(0,ROOF_END));
+});

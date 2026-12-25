@@ -10,7 +10,7 @@ import './style.css';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const manilaTime=()=>displayManila(new Date());
 function Stamp({value}){return value?new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(value)):'Not verified';}
-const EQUIPMENT={handgun:'Handgun',rifle:'Rifle',heavy:'Heavy rifle',sword:'Sword',blade:'Energy blade'};
+const EQUIPMENT={handgun:'Handgun',rifle:'Rifle',heavy:'Heavy rifle',precision:'Precision rifle',sword:'Sword',blade:'Energy blade'};
 function Office(){
  const [rows,setRows]=useState([]),[connection,setConnection]=useState('Connecting…'),[selected,setSelected]=useState('lex'),[lighting,setLighting]=useState('auto'),[panel,setPanel]=useState(true),[firstPerson,setFirstPerson]=useState(false),[area,setArea]=useState('office'),[armor,setArmor]=useState(false),[costumePulse,setCostumePulse]=useState(false),[webgl,setWebgl]=useState(true),[tick,setTick]=useState(Date.now()),[motion,setMotion]=useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [arcadeTab,setArcadeTab]=useState('range'),[match,setMatch]=useState(newMatch),[token,setToken]=useState(0),[bow,setBow]=useState(false),[shotStyle,setShotStyle]=useState('handgun'),[arcadeOpen,setArcadeOpen]=useState(true),[gear,setGear]=useState('handgun'),[fireMode,setFireMode]=useState('single'),[practice,setPractice]=useState(false),[shotOutcome,setShotOutcome]=useState(null),[pulseMode,setPulseMode]=useState('single');
@@ -49,7 +49,10 @@ function Office(){
 
  <button className="view-toggle" disabled={!webgl} aria-pressed={firstPerson} onClick={()=>setFirstPerson(v=>!v)}>{firstPerson?'▣ Overview':'◉ First person'}</button>
  <button className="level-toggle" disabled={!webgl} onClick={()=>area==='office'?scene.current?.goToRange():scene.current?.goToOffice()}>{area==='office'?'→ Walk to range':'← Walk to office'}</button>
+ <div className="roof-nav" aria-label="Rooftop destinations"><button disabled={!webgl} aria-pressed={area==='garden'} onClick={()=>scene.current?.goToGarden()}>🌿 Garden</button><button disabled={!webgl} aria-pressed={area==='hangar'} onClick={()=>scene.current?.goToHangar()}>◉ Hangar</button></div>
  {area==='range'&&<div className="level-caption">ARMORY <span>Arcade · interactive virtual exhibits</span></div>}
+ {['garden','hangar'].includes(area)&&<div className="roof-caption"><div>{area==='garden'?'ROOFTOP GARDEN':'HELICOPTER HANGAR'}</div><small>{area==='garden'?'A quiet executive terrace':'Executive aircraft display'}</small><button disabled={firstPerson||!webgl} onClick={()=>scene.current?.focusRoof(area)}>View {area}</button><button disabled={!webgl} onClick={()=>scene.current?.goToRange()}>Walk to armory</button></div>}
+
  {(area==='range'||armor)&&<button className="armor-toggle" disabled={!webgl} aria-pressed={armor} onClick={()=>setArmor(v=>!v)}>{armor?'Remove tactical suit':'Wear tactical suit'}</button>}
  {area==='range'&&armor&&<div className="costume-controls"><button disabled={!webgl||firstPerson} onClick={()=>scene.current?.inspectCostume()}>Inspect suit</button><small>Tactical costume</small></div>}
  {area==='range'&&<div className={'arcade-panel'+(!arcadeOpen?' collapsed':'')}>
