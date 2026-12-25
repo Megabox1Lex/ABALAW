@@ -19,3 +19,5 @@ aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-track{background:#17
 /* Compact but high-contrast floating status labels. */
 .bubble{font-size:10px;padding:2px 6px;line-height:1.2;border-radius:8px;gap:0;font-weight:600;box-shadow:0 2px 6px #2224}.bubble span{font-size:9px;line-height:1.15}.bubble[data-activity]:not([data-activity=""])::after{font-size:8px;padding:1px 3px;margin:0}.owner-bubble{font-size:10px}.owner-bubble span{font-size:8px}
 @media(max-width:680px){.bubble{padding:2px 4px;font-size:9px}.bubble span{font-size:8px}.bubble[data-activity]:not([data-activity=""])::after{font-size:7px}}
+
+.secretary-bubble{background:#e3eee8;color:#244b43;border-color:#769c91;pointer-events:none}.secretary-bubble span{color:#4d6e62;font-size:8px}

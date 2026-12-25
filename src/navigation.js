@@ -6,8 +6,8 @@ export const partitions=[
  wall(-1.68,1.32,-1.68,1.64),
  wall(-6.90,1.64,-1.68,1.64), // boardroom front / reception back
  wall(2.38,-5.40,2.38,-.40), // shared manager / partner wall
- wall(-1.68,-1.72,-.92,-1.72),
- wall(1.02,-1.72,2.38,-1.72),
+ wall(-1.68,-.40,-.91,-.40),
+ wall(1.01,-.40,2.38,-.40),
  wall(2.38,-.40,3.38,-.40), // Lex's office front
  wall(5.30,-.40,6.85,-.40),
  wall(6.85,-5.40,6.85,-.40),
@@ -22,7 +22,7 @@ export const partitions=[
  wall(2.75,5.39,6.85,5.39)
 ];
 export const doors=[
- {id:'partner',label:'MANAGING PARTNER',x:.05,z:-1.72,axis:'x',halfWidth:.97,height:2.42},
+ {id:'partner',label:'MANAGING PARTNER',x:.05,z:-.40,axis:'x',halfWidth:.96,height:2.42},
  {id:'boardroom',label:'BOARDROOM',x:-1.68,z:.45,axis:'z',halfWidth:.87,height:2.42},
  {id:'lex',label:'LEX • OFFICE MANAGER',x:4.34,z:-.40,axis:'x',halfWidth:.96,height:2.42},
  {id:'reception',label:'RECEPTION',x:-2.85,z:4.02,axis:'z',halfWidth:.74,height:2.42},
@@ -37,7 +37,7 @@ export const furniture=[
  {x1:-1.55,x2:1.55,z1:-4.36,z2:-3.34},
  {x1:3.25,x2:5.45,z1:-2.27,z2:-1.33},
  {x1:3.73,x2:6.43,z1:3.23,z2:4.21},
- {x1:-6.19,x2:-3.37,z1:2.34,z2:3.41},
+ {x1:-5.77,x2:-3.79,z1:2.46,z2:3.30},
  {x1:-6.25,x2:-5.40,z1:4.30,z2:5.20},
  {x1:-5.19,x2:-4.37,z1:4.39,z2:5.11},
  {x1:-4.16,x2:-3.31,z1:4.30,z2:5.20},
@@ -45,7 +45,7 @@ export const furniture=[
 ];
 export const obstacles=[...furniture,...wallRects];
 // Agent seats are entered on purpose, but manual navigation treats the chairs as furniture.
-export const chairCenters=[[-5.33,.23],[-5.33,-2.33],[-2.67,.23],[-2.67,-2.33],[4.35,-2.63],[0,-4.63],[-4.78,1.88],[4.42,4.81],[5.47,4.81]];
+export const chairCenters=[[-5.33,.23],[-5.33,-2.33],[-2.67,.23],[-2.67,-2.33],[4.35,-2.63],[0,-4.63],[-4.78,2.13],[4.42,4.81],[5.47,4.81]];
 const inside=(r,x,z,pad)=>x>=r.x1-pad&&x<=r.x2+pad&&z>=r.z1-pad&&z<=r.z2+pad;
 export function blocked(x,z,pad=.19){return x<-6.75+pad||x>6.75-pad||z<-5.28+pad||z>5.36-pad||obstacles.some(r=>inside(r,x,z,pad))}
 function localDoor(d,x,z){return d.axis==='z'?[z-d.z,x-d.x]:[x-d.x,z-d.z]}
