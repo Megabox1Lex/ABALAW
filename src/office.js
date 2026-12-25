@@ -5,6 +5,7 @@ import {planDeskFirst,DESK_CYCLE_SECONDS,DESK_PERIOD_SECONDS} from './idle.js';
 import {SECRETARY_STOPS,secretaryNext} from './receptionist.js';
 import {lookVector,walkingVector,dragLook} from './view.js';
 import {RANGE_OFFSET,RANGE_ENTRY,OFFICE_ENTRY,RANGE_PORTAL} from './basement.js';
+import {tokenPosition,tokenLit,moveToy} from './arcade.js';
 import {displayManila} from './clock.js';
 import {route as routeXY,blocked,partitions,doors,CEILING,doorsBlocked,advanceDoors,manualBlocked,routeStepClear} from './navigation.js';
 const {BoxGeometry,MeshStandardMaterial,Mesh,Group,Vector3,Color}=THREE;
@@ -262,10 +263,18 @@ function buildRangeWing(p){
  sign(p,'LOUNGE',-5.03,.12,5.15,2.05,.22,Math.PI);
 
  const gallery=group(p,-4.65,0,-4.82);
- box(gallery,0,1.38,0,2.28,2.12,.16,'#232a2c');box(gallery,0,1.55,.10,1.65,1.50,.04,'#e4dfcc');
- for(const [r,col] of [[.64,'#4b5d5d'],[.50,'#e6ddc9'],[.36,'#9b4c40'],[.23,'#dfc68e'],[.11,'#333b3b']]){
-   const disc=new Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:col}));disc.position.set(0,1.53,.125+(1-r)*.005);gallery.add(disc)}
- sign(gallery,'RANGE GALLERY',0,.50,.13,1.9,.24);
+ box(gallery,0,1.38,0,2.72,2.12,.16,'#232a2c');box(gallery,0,1.55,.10,2.52,1.50,.04,'#41555d');
+ box(gallery,0,1.55,.134,2.30,.075,.018,'#a9b7b5');box(gallery,0,1.55,.145,.52,1.43,.015,'#4c7665');
+ const token=group(gallery,0,1.55,.19);
+ for(const [r,col] of [[.40,'#f8d18a'],[.31,'#46656c'],[.22,'#e6ddc9'],[.14,'#b35a48'],[.07,'#f9d888']]){
+   const disc=new Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshBasicMaterial({color:col}));disc.position.z=(1-r)*.008;token.add(disc)}
+ const tokenRing=new Mesh(new THREE.TorusGeometry(.43,.035,8,28),new THREE.MeshBasicMaterial({color:'#e7bf6b'}));tokenRing.position.z=.025;token.add(tokenRing);
+ const spark=new Mesh(new THREE.TorusGeometry(.54,.035,8,28),new THREE.MeshBasicMaterial({color:'#fff0a1',transparent:true,opacity:0,depthWrite:false}));spark.position.z=.07;token.add(spark);spark.visible=false;
+ sign(gallery,'ARCADE  •  TIME THE GLOW',0,.50,.13,2.44,.24);
+ const scoreCanvas=document.createElement('canvas');scoreCanvas.width=768;scoreCanvas.height=220;const scoreCtx=scoreCanvas.getContext('2d');const scoreTexture=new THREE.CanvasTexture(scoreCanvas);scoreTexture.colorSpace=THREE.SRGBColorSpace;
+ const scoreBoard=new Mesh(new THREE.PlaneGeometry(2.48,.70),new THREE.MeshBasicMaterial({map:scoreTexture}));scoreBoard.position.set(0,2.78,.13);gallery.add(scoreBoard);
+ function updateScore(match){const c=scoreCtx;c.fillStyle='#152e33';c.fillRect(0,0,768,220);c.strokeStyle='#d9b777';c.lineWidth=6;c.strokeRect(8,8,752,204);c.font='bold 30px Arial';c.textAlign='center';c.fillStyle='#e6c68c';c.fillText('ARCADE SCOREBOARD',384,43);for(let i=0;i<2;i++){const x=192+i*384;c.fillStyle=match.turn===i&&!match.finished?'#f6e1aa':'#b9c9c7';c.font='bold 34px Arial';c.fillText('PLAYER '+(i+1),x,90);c.font='bold 75px Arial';c.fillText(String(match.players[i].points).padStart(2,'0'),x,167)}c.font='20px Arial';c.fillText(match.finished?'MATCH COMPLETE':'TAKE TURNS  •  FIVE TRIES EACH',384,202);scoreTexture.needsUpdate=true}
+
  box(p,-4.65,.03,-2.33,2.6,.018,4.45,'#354747');
  box(p,-4.65,.042,-.11,2.56,.013,.045,br);
  // Reference-inspired steel cabinetry and fictional office-status display.
@@ -332,7 +341,22 @@ function buildRangeWing(p){
  for(const z of [-.57,.57])box(car,.5,1.80,z,2.1,.06,.06,'#1b2226');
  for(const x of [-.26,1.22])box(car,x,1.81,0,.06,.06,1.24,'#30383d');
  for(const z of [-.93,.93])sign(car,'ABALAW',.42,.89,z+Math.sign(z)*.023,.91,.14,z<0?Math.PI:0);
+ // A rotatable sci-fi rooftop sculpture, controlled visually with left/right buttons.
+ const turret=group(car,.43,1.90,0);cyl(turret,0,.045,0,.43,.43,.10,'#a99b77',20);cyl(turret,0,.18,0,.32,.38,.23,'#363f45',16);
+ const turretTop=group(turret,0,.34,0);box(turretTop,0,0,0,.56,.36,.56,'#424c53');box(turretTop,0,.18,0,.56,.08,.50,'#9a927a');
+ const barrelArt=group(turretTop,0,0,-.31);
+ for(let i=0;i<6;i++){const angle=i*Math.PI/3;const tube=cyl(barrelArt,Math.cos(angle)*.12,Math.sin(angle)*.12,-.36,.047,.047,.65,'#657279',8);tube.rotation.x=Math.PI/2;const cap=sphere(barrelArt,Math.cos(angle)*.12,Math.sin(angle)*.12,-.70,.047,'#333b42');cap.scale.z=.4}
+ for(const z of [-.27,-.62]){const collar=cyl(barrelArt,0,0,z,.205,.205,.08,'#393e43',12);collar.rotation.x=Math.PI/2}
  sign(p,'ARMORED VEHICLE • DISPLAY',3.65,.11,4.36,3.2,.25);
+ // Unarmed toy camera drone, animated as a purely virtual scene object.
+ const drone=group(p,0,2.46,1.15);const droneShell=sphere(drone,0,0,0,.24,'#333d43',.48);droneShell.scale.z=1.25;
+ box(drone,0,-.065,-.18,.22,.12,.14,'#455456');sphere(drone,0,-.07,-.265,.063,'#b3d6d3');
+ const rotors=[];for(const x of [-.39,.39])for(const z of [-.30,.30]){const arm=box(drone,x*.5,0,z*.5,.075,.05,Math.hypot(x,z),'#6d7777');arm.rotation.y=Math.atan2(x,z);cyl(drone,x,.04,z,.088,.088,.12,'#303a40',12);const r=group(drone,x,.13,z);box(r,0,0,0,.44,.019,.062,'#afc1c0');box(r,0,0,0,.062,.019,.44,'#afc1c0');rotors.push(r);sphere(drone,x,-.025,z,.045,x<0?'#75d4ae':'#e8b16a')}
+ const landing=group(p,0,0,1.15);cyl(landing,0,.025,0,.62,.62,.018,'#536764',24);sign(landing,'DRONE',0,.12,.55,1.04,.18);
+ let targetTime=0,tokenPos=0,flash=0,dronePos={x:0,y:2.46,z:1.15},turretAngle=0;
+ function updateArcade(dt,active){if(active){targetTime+=dt;tokenPos=tokenPosition(targetTime);token.position.x=tokenPos*.82;tokenRing.material.color.set(tokenLit(tokenPos)?'#91ffb4':'#e7bf6b')}if(flash>0){flash=Math.max(0,flash-dt);spark.visible=flash>0;spark.scale.setScalar(1+(1-flash)*.7);spark.material.opacity=flash}else spark.visible=false;turret.rotation.y=turretAngle;drone.position.lerp(new Vector3(dronePos.x,dronePos.y,dronePos.z),Math.min(1,dt*8));for(const r of rotors)r.rotation.y+=dt*22;return tokenPos}
+ function celebrate(hit,style){if(hit){flash=1;spark.material.color.set(style==='bow'?'#a8ffd6':'#fff0a1');spark.visible=true;spark.material.opacity=1}}
+
  // Costume showroom, with the same cosmetic armor applied to the owner's avatar.
  const plinth=group(p,-2.05,0,3.85);cyl(plinth,0,.11,0,.79,.84,.22,'#313b40',24);cyl(plinth,0,.23,0,.77,.77,.06,'#c3a36b',24);
  const mannequin=person(plinth,{id:'keith',name:'Armor display',color:'#527eab',skin:'#d8a780'});mannequin.base.position.y=.25;mannequin.base.rotation.y=Math.PI;
@@ -343,7 +367,8 @@ function buildRangeWing(p){
  for(const [x,z,w,d] of [[0,5.53,14.1,.18],[7.02,0,.18,11.15]]){const b=box(shell,x,1.78,z,w,3.55,d,wall);b.castShadow=false}
  const ceiling=box(shell,0,3.57,0,14.1,.12,11.15,'#b5b6ac');ceiling.castShadow=false;ceiling.receiveShadow=false;
  for(const x of centers)for(const z of [-3,2.1]){const lamp=new Mesh(new BoxGeometry(1.26,.035,.23),new THREE.MeshBasicMaterial({color:'#f7e4b9'}));lamp.position.set(x,3.50,z);shell.add(lamp)}
- return {setShell:v=>{shell.visible=v;upperWall.visible=v}};
+ return {setShell:v=>{shell.visible=v;upperWall.visible=v},updateArcade,updateScore,celebrate,tokenPos:()=>tokenPos,rotateDisplay:step=>{turretAngle+=step},moveDrone:(axis,step)=>{dronePos=moveToy(dronePos,axis,step)},resetDrone:()=>{dronePos={x:0,y:2.46,z:1.15}}};
+
 }
 function person(p,a){const base=group(p);const body=group(base);const skin=a.skin;const owl=a.id==='lex';
  const suit={keith:'#23354b',lex:'#37404b',iris:'#24374b',themis:'#4d2937',chronos:'#34463d',athena:'#393047',secretary:'#31534f'}[a.id]||'#303b43';
@@ -365,6 +390,10 @@ function person(p,a){const base=group(p);const body=group(base);const skin=a.ski
  if(a.id==='athena'){for(const x of [-.21,.21]){box(head,x,-.07,.13,.12,.55,.33,hair);box(head,x,-.28,.075,.14,.15,.21,hair)}const fringe=box(head,.06,.22,-.16,.28,.10,.12,hair);fringe.rotation.z=-.14}
  for(const x of [-.237,.237])box(head,x,.06,.01,.05,.18,.16,skin);
  for(const x of [-.11,.11])box(head,x,.07,-.211,.065,.07,.028,'#2d2925');box(head,0,-.025,-.212,.10,.021,.02,'#9b5c4e');
+ if(a.id==='keith'&&a.name==='Atty. Keith'){
+   for(const x of [-.11,.11]){box(head,x,.071,-.243,.188,.115,.035,'#161d25');box(head,x,.120,-.268,.185,.018,.018,'#c1a16a');box(head,x,.084,-.266,.14,.055,.014,'#243a4b');const glint=box(head,x-.044,.093,-.278,.026,.05,.009,'#546875');glint.rotation.z=-.38}
+   box(head,0,.088,-.253,.063,.024,.031,'#24272b');for(const x of [-.212,.212])box(head,x,.095,-.145,.025,.026,.19,'#222a2c')
+ }
  if(a.id==='iris')for(const x of [-.254,.254])box(head,x,.05,-.018,.035,.045,.05,brass);
  if(a.id==='themis')for(const x of [-.254,.254])sphere(head,x,-.025,-.055,.035,brass);
  }
@@ -462,7 +491,7 @@ function vector(x,z){return new Vector3(x,0,z)}
 function walkRoute(from,to){return routeXY([from.x,from.z],[to.x,to.z]).map(([x,z])=>vector(x,z))}
 function routeToDesk(pos,d){if(pos.distanceTo(d.seat)<.08)return [];const steps=walkRoute(pos,d.exit);return steps.length?[...steps,d.seat.clone()]:[]}
 function routeFromDesk(d){return [d.exit.clone()]}
-export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{}}){
+export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{},onArcadeTick=()=>{}}){
  const scene=new THREE.Scene(),room=group(scene),basementRoom=group(scene,RANGE_OFFSET,0,0);const rangeWing=buildRangeWing(basementRoom);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;host.appendChild(renderer.domElement);
  const camera=new THREE.PerspectiveCamera(36,1,.1,120);camera.position.set(28.5,26.5,33.5);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(7.02,.45,0);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=5.5;controls.maxDistance=75;controls.maxPolarAngle=Math.PI/2.25;controls.minPolarAngle=.36;controls.enablePan=true;controls.update();
  const ambient=new THREE.HemisphereLight('#fff1d8','#6e6956',2.1);scene.add(ambient);const sun=new THREE.DirectionalLight('#ffe3ab',3.5);sun.position.set(1,18,13);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:.1,far:65});sun.shadow.bias=-.00018;scene.add(sun);const fill=new THREE.DirectionalLight('#d0e3ff',1.1);fill.position.set(9,8,-7);scene.add(fill);
@@ -471,7 +500,9 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{}})
  const secretary={...person(room,secretaryInfo),agent:secretaryInfo,d:{yaw:Math.PI},sitting:false};
  secretary.base.position.copy(vector(...SECRETARY_STOPS[0].point));secretary.base.scale.setScalar(.88);
  let secretaryIndex=0,secretaryWait=SECRETARY_STOPS[0].dwell,secretaryPath=[],secretaryLabel='At reception';
- const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);owner.base.rotation.y=Math.PI;const ownerArmor=spaceArmor(owner);ownerArmor.visible(false);let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const ownerGoal=desks.keith.seat;
+ const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);owner.base.rotation.y=Math.PI;const ownerArmor=spaceArmor(owner);ownerArmor.visible(false);
+ const bow=group(owner.arms[0],-.02,-.32,-.15);const bowPts=[[-.02,-.46,0],[.12,-.28,0],[.18,0,0],[.12,.28,0],[-.02,.46,0]].map(p=>new Vector3(...p));const bowCurve=new THREE.CatmullRomCurve3(bowPts);bow.add(new Mesh(new THREE.TubeGeometry(bowCurve,18,.027,6,false),mat('#c4a069')));box(bow,-.02,0,0,.08,.15,.065,'#4a4e49');const bowString=new THREE.Line(new THREE.BufferGeometry().setFromPoints([bowPts[0],bowPts[4]]),new THREE.LineBasicMaterial({color:'#e3d6b0'}));bow.add(bowString);const arrowGlow=box(bow,.065,0,-.11,.035,.035,.32,'#9dd5c4');arrowGlow.material=new THREE.MeshBasicMaterial({color:'#9ce7c3'});bow.visible=false;
+let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const ownerGoal=desks.keith.seat;
  let area='office',firstPerson=false,firstYaw=Math.PI,firstPitch=0,overviewPosition=camera.position.clone(),overviewTarget=controls.target.clone(),dragPoint=null;
  function updateFirstCamera(){if(!firstPerson)return;const [x,y,z]=lookVector(firstYaw,firstPitch);camera.position.set(owner.base.position.x,ownerSitting?1.13:1.39,owner.base.position.z);camera.lookAt(camera.position.x+x,camera.position.y+y,camera.position.z+z);camera.updateMatrixWorld()}
  function setFirstPerson(enabled){enabled=!!enabled;if(firstPerson===enabled)return;keys.clear();dragPoint=null;firstPerson=enabled;desks.setViewShell(enabled);rangeWing.setShell(enabled);
@@ -528,7 +559,7 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{}})
   if(near)secretaryWait=Math.max(secretaryWait,.8);else secretaryWait-=dt;
   if(secretaryWait<=0){const n=secretaryNext(secretaryIndex);const dest=SECRETARY_STOPS[n];const path=walkRoute(secretary.base.position,vector(...dest.point));if(path.length){secretaryPath=path;secretaryIndex=n}else secretaryWait=2}
  }
- let prev=performance.now(),last=0,doorStates=doors.map(()=>({progress:0,hold:0})),doorProgress=doors.map(()=>0);const tmp=new Vector3();let socialEpoch='',socialRoster='',socialPlan={},idleElapsed=0;function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.06);prev=now;const t=now/1000;const positions=[owner.base.position,secretary.base.position,...Object.values(chars).map(c=>c.base.position)];doorStates=advanceDoors(doorStates,positions.map(p=>[p.x,p.z]),dt);doorProgress=doorStates.map(d=>d.progress);desks.setDoor(doorProgress);updateSecretary(dt,t,doorProgress);if(firstPerson)updateFirstCamera();else controls.update();if(now-last>1000){setLighting(lightMode);updateClock();last=now};const states=getAgents();if(motion)idleElapsed+=dt;const cycle=Math.floor(idleElapsed/DESK_CYCLE_SECONDS),phase=idleElapsed%DESK_CYCLE_SECONDS>=DESK_PERIOD_SECONDS?'break':'desk',epoch=cycle+phase,roster=states.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id).join(',');if(epoch!==socialEpoch||roster!==socialRoster){socialEpoch=epoch;socialRoster=roster;socialPlan=planDeskFirst(states,idleElapsed)}for(const a of states){const c=chars[a.id];if(!c)continue;let s=a.status;
+ let prev=performance.now(),last=0,lastArcadeTick=0,doorStates=doors.map(()=>({progress:0,hold:0})),doorProgress=doors.map(()=>0);const tmp=new Vector3();let socialEpoch='',socialRoster='',socialPlan={},idleElapsed=0;function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.06);prev=now;const t=now/1000;const positions=[owner.base.position,secretary.base.position,...Object.values(chars).map(c=>c.base.position)];doorStates=advanceDoors(doorStates,positions.map(p=>[p.x,p.z]),dt);doorProgress=doorStates.map(d=>d.progress);desks.setDoor(doorProgress);updateSecretary(dt,t,doorProgress);if(firstPerson)updateFirstCamera();else controls.update();if(now-last>1000){setLighting(lightMode);updateClock();last=now};const states=getAgents();if(motion)idleElapsed+=dt;const cycle=Math.floor(idleElapsed/DESK_CYCLE_SECONDS),phase=idleElapsed%DESK_CYCLE_SECONDS>=DESK_PERIOD_SECONDS?'break':'desk',epoch=cycle+phase,roster=states.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id).join(',');if(epoch!==socialEpoch||roster!==socialRoster){socialEpoch=epoch;socialRoster=roster;socialPlan=planDeskFirst(states,idleElapsed)}for(const a of states){const c=chars[a.id];if(!c)continue;let s=a.status;
   if(c.status!==s){c.status=s;c.path=[];c.social=null;c.socialKey=''}
   const act=motion?socialPlan[a.id]:null;const wantsBreak=!!act&&(s==='idle'||s==='completed');
   const key=wantsBreak?'break:'+act.kind+act.x+act.z:'desk';
@@ -543,10 +574,10 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{}})
  if(keys.size){const [dx,dz]=walkingVector(keys,firstYaw,firstPerson);if(dx||dz){const v=new Vector3(dx,0,dz);const pos=owner.base.position.clone().addScaledVector(v,dt*2.4);pos.x=THREE.MathUtils.clamp(pos.x,-6.4,RANGE_OFFSET+6.4);pos.z=THREE.MathUtils.clamp(pos.z,-4.8,5.1);const avatarPoints=[secretary,...Object.values(chars)].map(c=>[c.base.position.x,c.base.position.z]);const stop=(x,z)=>manualBlocked(x,z,doorProgress,avatarPoints,.20);if(!stop(pos.x,pos.z))owner.base.position.copy(pos);else{if(!stop(pos.x,owner.base.position.z))owner.base.position.x=pos.x;if(!stop(owner.base.position.x,pos.z))owner.base.position.z=pos.z}owner.base.rotation.y=firstPerson?firstYaw:Math.atan2(-v.x,-v.z)}}
  else if(ownerPath.length){const dst=ownerPath[0],v=dst.clone().sub(owner.base.position),len=v.length();if(len<.06){if(routeStepClear(dst.x,dst.z,doorProgress)){owner.base.position.copy(dst);ownerPath.shift()}}else{owner.base.rotation.y=Math.atan2(-v.x,-v.z);if(firstPerson)firstYaw=owner.base.rotation.y;const next=owner.base.position.clone().addScaledVector(v,Math.min(dt*1.85/len,1));if(routeStepClear(next.x,next.z,doorProgress))owner.base.position.copy(next)}}
  if(ownerDesk&&!ownerPath.length&&owner.base.position.distanceTo(ownerGoal)<.10){if(!ownerSitting&&firstPerson)firstYaw=desks.keith.yaw;ownerSitting=true;owner.base.position.copy(ownerGoal);owner.base.rotation.y=desks.keith.yaw;owner.body.position.y=-.11;owner.legs.forEach(l=>l.rotation.x=-Math.PI/2.45);owner.arms.forEach(a=>a.rotation.x=-.55)}else{ownerSitting=false;owner.body.position.y=ownerMoving?Math.abs(Math.sin(t*8))*.035:0;owner.legs.forEach((l,i)=>l.rotation.x=ownerMoving?Math.sin(t*9+i*Math.PI)*.48:0);owner.arms.forEach((a,i)=>a.rotation.x=ownerMoving?-Math.sin(t*9+i*Math.PI)*.35:0)}
- const newArea=owner.base.position.x>RANGE_PORTAL.x?'range':'office';if(newArea!==area){area=newArea;host.dataset.area=area;onAreaChange(area)}ownerArmor.advance(area==='range'?now:Infinity);if(firstPerson)updateFirstCamera();const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=!firstPerson&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
+ if(bow.visible&&!ownerMoving){owner.arms[0].rotation.x=-.72;owner.arms[0].rotation.z=-.13}else owner.arms[0].rotation.z=0;const newArea=owner.base.position.x>RANGE_PORTAL.x?'range':'office';if(newArea!==area){area=newArea;host.dataset.area=area;onAreaChange(area)}ownerArmor.advance(area==='range'?now:Infinity);const tokenPosition=rangeWing.updateArcade(dt,area==='range');if(area==='range'&&now-lastArcadeTick>60){onArcadeTick(tokenPosition);lastArcadeTick=now}if(firstPerson)updateFirstCamera();const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=!firstPerson&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  const secEl=labels().secretary;if(secEl){const sub=secEl.querySelector('span');if(sub&&sub.textContent!==secretaryLabel)sub.textContent=secretaryLabel;tmp.copy(secretary.base.position);tmp.y=secretary.sitting?1.43:1.63;tmp.project(camera);secEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';secEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  renderer.render(scene,camera)}raf=requestAnimationFrame(loop);
  function zoom(f){camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update()}
  function rotate(v){const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(new Vector3(0,1,0),v);camera.position.copy(controls.target).add(off);controls.update()}
- return {zoom,rotate,setArmor:v=>ownerArmor.visible(!!v),costumeEffect:()=>area==='range'&&ownerArmor.pulse(),inspectCostume(){if(firstPerson)return false;controls.target.set(owner.base.position.x,.85,owner.base.position.z);camera.position.set(owner.base.position.x+4.4,3.3,owner.base.position.z+4.4);controls.update();return true},goToDesk,walkOwner,setFirstPerson,setMoveKey,goToRange,goToOffice,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{camera.position.set(28.5,26.5,33.5);controls.target.set(7.02,.45,0);controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});renderer.dispose();renderer.domElement.remove()}};
+ return {zoom,rotate,setArmor:v=>ownerArmor.visible(!!v),setBow:v=>{bow.visible=!!v},getToken:()=>rangeWing.tokenPos(),setMatch:match=>rangeWing.updateScore(match),arcadeHit:(hit,style)=>rangeWing.celebrate(hit,style),rotateDisplay:step=>rangeWing.rotateDisplay(step),moveDrone:(axis,step)=>rangeWing.moveDrone(axis,step),resetDrone:()=>rangeWing.resetDrone(),focusDisplay(kind){if(firstPerson)return;const loc=kind==='range'?[RANGE_OFFSET-4.65,1.7,-3.5]:kind==='turret'?[RANGE_OFFSET+3.65,1.8,2.36]:[RANGE_OFFSET,1.8,1.15];controls.target.set(...loc);camera.position.set(loc[0]+5,loc[1]+4,loc[2]+6);controls.update()},costumeEffect:()=>area==='range'&&ownerArmor.pulse(),inspectCostume(){if(firstPerson)return false;controls.target.set(owner.base.position.x,.85,owner.base.position.z);camera.position.set(owner.base.position.x+4.4,3.3,owner.base.position.z+4.4);controls.update();return true},goToDesk,walkOwner,setFirstPerson,setMoveKey,goToRange,goToOffice,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{camera.position.set(28.5,26.5,33.5);controls.target.set(7.02,.45,0);controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});renderer.dispose();renderer.domElement.remove()}};
 }
