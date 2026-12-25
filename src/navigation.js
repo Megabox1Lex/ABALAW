@@ -40,7 +40,7 @@ export const doors=[
  {id:'range-entry',label:'RANGE WING',x:RANGE_PORTAL.x,z:RANGE_PORTAL.z,axis:'z',halfWidth:RANGE_PORTAL.halfWidth,height:2.42,decorativeMetal:true},
  {id:'command-room',label:'COMMAND ROOM',x:RANGE_OFFSET+2.14,z:-1.72,axis:'x',halfWidth:.96,height:2.42},
  {id:'garden-entry',label:'ROOFTOP GARDEN',...GARDEN_PORTAL,axis:'x',height:2.42},
- {id:'hangar-entry',label:'HANGAR',...HANGAR_PORTAL,axis:'x',height:2.42},
+ {id:'hangar-entry',label:'TRAINING',...HANGAR_PORTAL,axis:'x',height:2.42},
  {id:'roof-cross',label:'GARDEN / HANGAR',...ROOF_PORTAL,axis:'z',height:2.42}
 
 ];

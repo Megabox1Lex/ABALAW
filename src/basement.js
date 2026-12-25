@@ -47,7 +47,9 @@ export const roofObstacles=[
  {x1:-6.1,x2:-4.20,z1:10.0,z2:12.25}, // shaded seats
  {x1:4.15,x2:6.0,z1:10.0,z2:10.55},
  {x1:4.15,x2:6.0,z1:12.2,z2:12.85},
- {x1:RANGE_OFFSET-2.3,x2:RANGE_OFFSET+3.35,z1:9.2,z2:13.70}, // decorative aircraft
- {x1:RANGE_OFFSET+4.55,x2:RANGE_OFFSET+6.1,z1:14.45,z2:15.9}, // cabinets
- {x1:RANGE_OFFSET-5.95,x2:RANGE_OFFSET-3.65,z1:14.75,z2:15.9}
+ {x1:RANGE_OFFSET-2.3,x2:RANGE_OFFSET+3.35,z1:9.2,z2:13.70}, // raised arcade robot platforms
+ {x1:RANGE_OFFSET+4.25,x2:RANGE_OFFSET+6.15,z1:14.65,z2:15.15}, // divider
+ {x1:RANGE_OFFSET-5.95,x2:RANGE_OFFSET-3.65,z1:14.65,z2:15.15},
+ {x1:RANGE_OFFSET-5.60,x2:RANGE_OFFSET-3.60,z1:8.98,z2:9.42},
+ {x1:RANGE_OFFSET+3.65,x2:RANGE_OFFSET+5.65,z1:8.98,z2:9.42}
 ];
