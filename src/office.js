@@ -427,7 +427,7 @@ function spaceArmor(a){
   box(g,side*.018,-.37,-.062,.28,.125,.34,deep);box(g,side*.018,-.39,-.20,.23,.065,.09,silver);
  }
  // Oversized stylized fictional prop, built as a single solid visual silhouette.
- // It has no mechanism, ammunition, targeting, projectiles, or collision effects.
+ // No weapon mechanics: the costume includes only a stylized moving light animation.
  const prop=attach(a.arms[1]);prop.position.set(.06,-.32,-.11);
  box(prop,0,-.035,-.19,.21,.21,.57,deep);
  box(prop,0,.055,-.17,.235,.085,.57,gold);
@@ -437,10 +437,24 @@ function spaceArmor(a){
  for(const x of [-.114,.114]){box(prop,x,-.042,-.20,.024,.10,.30,accent);for(const z of [-.29,-.21,-.13])sphere(prop,x+Math.sign(x)*.019,-.04,z,.018,gold)}
  const glow=group(prop,0,-.025,-.66);const halo=new Mesh(new THREE.SphereGeometry(.09,12,8),new THREE.MeshBasicMaterial({color:'#ffe3a2',transparent:true,opacity:.83}));glow.add(halo);
  for(let i=0;i<6;i++){const ray=new Mesh(new THREE.SphereGeometry(.044,8,6),new THREE.MeshBasicMaterial({color:i%2?'#f1ab57':'#ffe7a8',transparent:true,opacity:.80}));ray.position.set(Math.cos(i*Math.PI/3)*.095,Math.sin(i*Math.PI/3)*.095,0);glow.add(ray)}
- glow.visible=false;let enabled=false,until=0;
- return {visible:v=>{enabled=!!v;for(const g of parts)g.visible=enabled;if(!enabled){glow.visible=false;until=0}},
-  pulse:()=>{if(!enabled)return false;until=performance.now()+420;return true},
-  advance:now=>{glow.visible=enabled&&now<until;if(glow.visible){const progress=Math.max(0,(until-now)/420);glow.scale.setScalar(.75+progress*.65);for(const m of glow.children)m.material.opacity=Math.min(.85,progress*.95)}}
+ // Animated ornamental light: a gold-and-orange energy streak expands and fades
+ // from the costume prop. It remains a decorative animation, never interacts with
+ // other scene objects, and has no weapon physics or target model.
+ const streak=group(prop,0,-.025,-.66);
+ const core=new Mesh(new THREE.SphereGeometry(.068,14,10),new THREE.MeshBasicMaterial({color:'#fff0ba',transparent:true,opacity:.95}));core.scale.z=2.6;streak.add(core);
+ const light=new Mesh(new THREE.SphereGeometry(.114,14,10),new THREE.MeshBasicMaterial({color:'#ffb960',transparent:true,opacity:.40,depthWrite:false}));light.scale.z=2.3;streak.add(light);
+ const tail=new Mesh(new THREE.ConeGeometry(.045,.34,12),new THREE.MeshBasicMaterial({color:'#f4a34b',transparent:true,opacity:.65,depthWrite:false}));tail.rotation.x=Math.PI/2;tail.position.z=.19;streak.add(tail);
+ const ring=new Mesh(new THREE.TorusGeometry(.092,.013,6,20),new THREE.MeshBasicMaterial({color:'#ffe29b',transparent:true,opacity:.65,depthWrite:false}));ring.position.z=.06;streak.add(ring);
+ glow.visible=false;streak.visible=false;let enabled=false,ended=0;
+ const duration=1000;
+ return {visible:v=>{enabled=!!v;for(const g of parts)g.visible=enabled;if(!enabled){glow.visible=false;streak.visible=false;ended=0}},
+  pulse:()=>{if(!enabled)return false;ended=performance.now()+duration;return true},
+  advance:now=>{
+   const active=enabled&&now<ended,phase=Math.max(0,Math.min(1,1-(ended-now)/duration));glow.visible=active&&phase<.42;streak.visible=active;
+   if(glow.visible){const fade=1-phase/.42;glow.scale.setScalar(.76+fade*.62);for(const m of glow.children)m.material.opacity=Math.min(.85,fade*.95)}
+   if(streak.visible){const fade=Math.min(1,(1-phase)*3.2);streak.position.z=-.66-2.9*phase;streak.scale.setScalar(.70+Math.sin(phase*Math.PI)*.38);
+    core.material.opacity=.94*fade;light.material.opacity=.38*fade;tail.material.opacity=.65*fade;ring.material.opacity=.60*fade}
+  }
  };
 }
 
