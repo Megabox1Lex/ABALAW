@@ -2,3 +2,13 @@
 .stage[data-light=evening]{background:radial-gradient(ellipse,#d6ab7c,#9b7557)}.stage[data-light=night]{background:radial-gradient(ellipse,#657989,#303f4f)}.stage[data-light=night] .scene-top,.stage[data-light=night] .scene-top .eyebrow,.stage[data-light=night] .scene-top p,.stage[data-light=night] .hint{color:#e9e9d7}
 .owner-bubble{background:#263947;color:#ffe5ad;border:1px solid #c9a25d;pointer-events:none}.owner-bubble span{color:#e6d7b7}.owner-card{border-top:1px solid #3a5848;padding-top:14px;margin-top:16px}.owner-title{color:#f1dca7;font-weight:700;font-size:16px;margin-top:5px;font-family:Georgia,serif}.owner-title small{display:block;font-family:system-ui;font-size:10px;color:#b8c5b3;font-weight:500}.owner-buttons{display:flex;gap:6px}.owner-buttons button{flex:1;font-size:11px}
 .bubble[data-activity]:not([data-activity=""])::after{content:attr(data-activity);display:block;font-size:8px;font-weight:650;letter-spacing:.1px;background:#dce6cd;color:#476048;border-radius:6px;padding:2px 5px;margin:1px 0}
+/* Viewport-sized office: only the directory scrolls, never the 3D scene. */
+html,body,#root{width:100%;height:100%;margin:0;overflow:hidden}
+main{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+header,footer{flex-shrink:0}
+.layout{flex:1 1 0;min-height:0;overflow:hidden}
+.stage{min-height:0;height:auto;flex:1 1 0}
+aside{min-height:0;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a68a56 #18352f;scrollbar-gutter:stable}
+aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-track{background:#17342e}aside::-webkit-scrollbar-thumb{background:#9d8557;border:2px solid #17342e;border-radius:10px}
+@media(max-width:680px){header{flex:0 0 auto}.layout{flex-direction:column}.stage{height:auto;flex:1.18 1 0;min-height:0}.layout:not(:has(aside)) .stage{flex:1}.scene-top{top:9px}.scene-top h1{font-size:17px;margin:3px 0}.scene-top p{font-size:10px}.toolbar{bottom:26px;padding:5px}.hint{bottom:5px}.owner-card p{font-size:11px}aside{flex:1 1 0;width:100%;min-height:0;max-height:none;border-top:1px solid #3e6558;padding:13px 15px}footer{padding:5px 10px;font-size:8px}}
+@media(max-height:650px) and (min-width:681px){header{height:62px}.scene-top{top:10px;left:17px}.scene-top h1{font-size:20px}.toolbar{bottom:27px;padding:6px}.hint{bottom:7px}.aside-head h2{font-size:22px}aside{padding:16px 12px}footer{padding:6px 20px}}
