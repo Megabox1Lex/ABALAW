@@ -29,27 +29,6 @@ export const RANGE_ENTRY=[RANGE_OFFSET-5.35,2.15];
 export const OFFICE_ENTRY=[5.80,1.30];
 export const RANGE_PORTAL={x:7.02,z:1.08,halfWidth:1.02};
 
-// Additional visual rooms on the same virtual floor.
-export const ROOF_Z=5.53;
-export const ROOF_END=16.58;
-export const GARDEN_PORTAL={x:-1.70,z:ROOF_Z,halfWidth:1.05};
-export const HANGAR_PORTAL={x:RANGE_OFFSET+.10,z:ROOF_Z,halfWidth:1.08};
-export const ROOF_PORTAL={x:RANGE_PORTAL.x,z:11.05,halfWidth:1.05};
-export const GARDEN_ENTRY=[-1.70,7.18];
-export const HANGAR_ENTRY=[RANGE_OFFSET+.10,7.18];
-export function roomAt(x,z){return z>ROOF_Z?(x>RANGE_PORTAL.x?'hangar':'garden'):(x>RANGE_PORTAL.x?'range':'office')}
-export const roofObstacles=[
- {x1:-6.3,x2:-3.8,z1:6.1,z2:9.0}, // flower and tree beds
- {x1:3.6,x2:6.3,z1:6.15,z2:9.0},
- {x1:-6.3,x2:-3.8,z1:13.3,z2:15.9},
- {x1:3.6,x2:6.3,z1:13.3,z2:15.9},
- {x1:-1.25,x2:1.25,z1:10.45,z2:12.95}, // fountain
- {x1:-6.1,x2:-4.20,z1:10.0,z2:12.25}, // shaded seats
- {x1:4.15,x2:6.0,z1:10.0,z2:10.55},
- {x1:4.15,x2:6.0,z1:12.2,z2:12.85},
- {x1:RANGE_OFFSET-2.3,x2:RANGE_OFFSET+3.35,z1:9.2,z2:13.70}, // raised arcade robot platforms
- {x1:RANGE_OFFSET+4.25,x2:RANGE_OFFSET+6.15,z1:14.65,z2:15.15}, // divider
- {x1:RANGE_OFFSET-5.95,x2:RANGE_OFFSET-3.65,z1:14.65,z2:15.15},
- {x1:RANGE_OFFSET-5.60,x2:RANGE_OFFSET-3.60,z1:8.98,z2:9.42},
- {x1:RANGE_OFFSET+3.65,x2:RANGE_OFFSET+5.65,z1:8.98,z2:9.42}
-];
+// Single floor: executive office and adjoining armory only.
+export const FRONT_EDGE=5.53;
+export function roomAt(x,z){return x>RANGE_PORTAL.x?'range':'office'}
