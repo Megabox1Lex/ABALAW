@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {BASEMENT_SPAWN,basementBlocked,validLevel} from './basement.js';import {blocked} from './navigation.js';
+test('the lower-level avatar spawn and walkway are clear',()=>{assert.equal(basementBlocked(...BASEMENT_SPAWN),false);assert.equal(basementBlocked(.25,2.4),false)});
+test('virtual scene boundaries and decorative furniture block walk-through movement',()=>{assert.ok(basementBlocked(7.1,0));assert.ok(basementBlocked(0,-5.2));assert.ok(basementBlocked(-3.3,-2));assert.ok(basementBlocked(4.8,3.7))});
+test('floor switches preserve independent collision and ignore invalid levels',()=>{assert.equal(validLevel('range'),'range');assert.equal(validLevel('office'),'office');assert.equal(validLevel('invalid'),'office');assert.equal(basementBlocked(.35,3.55),false);assert.equal(blocked(.35,3.55),true)});
