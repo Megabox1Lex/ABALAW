@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {clockAngles,displayManila,manilaParts} from './clock.js';
+test('Manila midnight follows UTC+8 with correct AM label',()=>{const d=new Date('2026-12-24T16:00:00Z');assert.deepEqual(manilaParts(d),{hour:0,minute:0,second:0});assert.equal(displayManila(d),'12:00:00 AM');assert.equal(Math.abs(clockAngles(d).hour),0)});
+test('3pm hour and minute hand orientation',()=>{const d=new Date('2026-12-25T07:00:00Z');assert.equal(displayManila(d),'3:00:00 PM');assert.equal(clockAngles(d).hour,-Math.PI/2);assert.equal(Math.abs(clockAngles(d).minute),0)});
+test('clock shows seconds and smooth minute hand advancement',()=>{const d=new Date('2026-12-25T05:41:30Z');assert.equal(displayManila(d),'1:41:30 PM');assert.ok(Math.abs(clockAngles(d).second+Math.PI)<1e-12);assert.ok(Math.abs(clockAngles(d).minute+Math.PI*2*41.5/60)<1e-12)});

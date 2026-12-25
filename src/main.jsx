@@ -3,10 +3,11 @@ import {createRoot} from 'react-dom/client';
 import {createClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config';
 import {LABELS,deriveRows} from './status';
+import {displayManila} from './clock';
 import {makeOffice} from './office';
 import './style.css';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const manilaTime=()=>new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',hour:'numeric',minute:'2-digit'}).format(new Date());
+const manilaTime=()=>displayManila(new Date());
 function Stamp({value}){return value?new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(value)):'Not verified';}
 function Office(){
  const [rows,setRows]=useState([]),[connection,setConnection]=useState('Connecting…'),[selected,setSelected]=useState('lex'),[lighting,setLighting]=useState('auto'),[panel,setPanel]=useState(true),[webgl,setWebgl]=useState(true),[tick,setTick]=useState(Date.now()),[motion,setMotion]=useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
