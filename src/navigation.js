@@ -4,12 +4,10 @@ export const obstacles=[
  {x1:-1.55,x2:1.55,z1:-4.36,z2:-3.34}, // partner desk
  {x1:3.25,x2:5.45,z1:-2.27,z2:-1.33}, // Lex's desk
  {x1:3.73,x2:6.43,z1:3.23,z2:4.21}, // pantry
- {x1:6.28,x2:6.89,z1:2.74,z2:3.38}, // refrigerator
- {x1:-1.16,x2:1.66,z1:3.22,z2:4.28}, // reception
- {x1:-6.10,x2:-3.38,z1:2.36,z2:3.32},
- {x1:-5.45,x2:-4.15,z1:3.75,z2:4.60},
- {x1:-6.35,x2:-5.50,z1:4.08,z2:5.00},
- {x1:-3.95,x2:-3.08,z1:4.08,z2:5.00},
+ {x1:-6.19,x2:-3.37,z1:2.34,z2:3.41}, // reception now beside entrance
+ {x1:-6.25,x2:-5.40,z1:4.30,z2:5.20}, // visitor chair
+ {x1:-5.19,x2:-4.37,z1:4.39,z2:5.11}, // visitor side table
+ {x1:-4.16,x2:-3.31,z1:4.30,z2:5.20}, // visitor chair
  {x1:2.99,x2:6.12,z1:-5.36,z2:-4.60} // credenza
 ];
 export function blocked(x,z,pad=.19){return obstacles.some(r=>x>=r.x1-pad&&x<=r.x2+pad&&z>=r.z1-pad&&z<=r.z2+pad)}
