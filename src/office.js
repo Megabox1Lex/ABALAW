@@ -225,31 +225,58 @@ function buildRangeWing(p){
  // The threshold is a purely decorative connector in the virtual scene.
  box(p,-7.02,.027,RANGE_PORTAL.z,.26,.035,RANGE_PORTAL.halfWidth*2,'#a28d60');
  box(p,0,.15,-5.36,13.82,.27,.11,charcoal);for(let i=-6;i<=6;i++)box(p,i,1.50,-5.37,.075,2.75,.055,darkSteel);
- box(p,0,3.13,-5.34,5.0,.46,.07,charcoal);sign(p,'ABALAW  •  RANGE WING',0,3.13,-5.29,4.86,.39);
- // The gallery's target motifs are static artwork, not aimable targets.
- const centers=[-4.92,-1.70,1.62,4.82];
- for(const [i,x] of centers.entries()){
-   const g=group(p,x,0,-4.83);
-   box(g,0,1.38,0,1.84,2.12,.16,'#232a2c');box(g,0,1.55,.097,1.38,1.36,.04,'#e4dfcc');
-   for(const [r,col] of [[.58,'#4b5d5d'],[.46,'#e6ddc9'],[.33,'#9b4c40'],[.22,'#dfc68e'],[.11,'#333b3b']]){
-     const disc=new Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:col}));disc.position.set(0,1.53,.125+(1-r)*.005);g.add(disc)}
-   sign(g,'GALLERY  '+String(i+1).padStart(2,'0'),0,.56,.109,1.28,.20);
-   for(const xx of [-.80,.80])box(g,xx,.14,.02,.11,.28,.17,'#6b7776');
-   // Graphic lane carpet, not a safety or training specification.
-   box(p,x,.03,-2.18,2.68,.018,4.84,i%2?'#354747':'#364b4b');
-   box(p,x,.043,.12,2.58,.012,.035,br);
-   sign(p,String(i+1).padStart(2,'0'),x,.12,.43,.46,.20,0);
+ box(p,0,3.13,-5.34,5.0,.46,.07,charcoal);sign(p,'ABALAW  •  ARMORY',0,3.13,-5.29,4.86,.39);
+ // Fictional exhibition props only; no live surveillance, weapons or vehicle controls.
+ const centers=[-4.65,0,4.65];
+ const gallery=group(p,-4.65,0,-4.82);
+ box(gallery,0,1.38,0,2.28,2.12,.16,'#232a2c');box(gallery,0,1.55,.10,1.65,1.50,.04,'#e4dfcc');
+ for(const [r,col] of [[.64,'#4b5d5d'],[.50,'#e6ddc9'],[.36,'#9b4c40'],[.23,'#dfc68e'],[.11,'#333b3b']]){
+   const disc=new Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:col}));disc.position.set(0,1.53,.125+(1-r)*.005);gallery.add(disc)}
+ sign(gallery,'RANGE GALLERY',0,.50,.13,1.9,.24);
+ box(p,-4.65,.03,-2.33,2.6,.018,4.45,'#354747');
+ box(p,-4.65,.042,-.11,2.56,.013,.045,br);
+ // Reference-inspired steel cabinetry and fictional office-status display.
+ const cabinet=group(p,-1.78,0,-4.93);
+ box(cabinet,0,1.20,0,2.1,2.38,.65,'#20292f');box(cabinet,0,1.22,.34,2.02,2.25,.025,'#475c60');
+ for(const y of [.26,.98,1.70]){box(cabinet,0,y,.39,1.95,.07,.57,'#9babae');for(const x of [-.62,0,.62]){
+  box(cabinet,x,y+.21,.37,.49,.34,.35,y>.9?'#8b876c':'#394b41');box(cabinet,x,y+.23,.56,.18,.045,.02,'#b9c0b6');
+ }}
+ for(const x of [-1.04,0,1.04])box(cabinet,x,1.20,.67,.055,2.38,.045,'#bcc1bd');
+ for(const y of [.08,2.34])box(cabinet,0,y,.67,2.09,.055,.045,'#bcc1bd');
+ sign(cabinet,'PROP LOCKERS',0,2.58,.38,1.85,.26);
+ const desk=group(p,2.60,0,-4.72);
+ box(desk,0,.48,0,5.8,.96,.86,'#353c42');box(desk,0,.99,0,5.96,.13,.98,'#a5adae');
+ for(let x=-2.4;x<=2.4;x+=.8)for(let i=0;i<3;i++){
+   box(desk,x,.22+i*.24,.445,.71,.19,.045,'#59656b');box(desk,x,.22+i*.24,.48,.27,.025,.04,'#abb6b3');
  }
- for(const x of [-3.325,-.025,3.275,-6.34]){const g=group(p,x,0,-2.22);box(g,0,.66,0,.13,1.28,4.76,'#353f43');box(g,0,1.32,0,.19,.075,4.77,'#9a835d');box(g,0,.14,0,.20,.10,4.74,darkSteel)}
- // Reception-style observation corner and a decorative lift indicator.
- box(p,4.97,.34,3.73,2.56,.52,.82,'#3c484d');box(p,4.97,.73,3.36,2.56,.70,.18,'#3b4449');
- for(const x of [3.82,6.12])box(p,x,.57,3.73,.17,.40,.79,'#546162');for(const x of [4.37,5.57])box(p,x,.60,3.80,1.03,.13,.58,'#7c8380');
- box(p,4.70,.25,4.83,1.30,.44,.63,'#55473c');box(p,4.70,.51,4.83,1.4,.10,.70,'#c2b69d');
- box(p,-5.45,.39,4.99,1.90,.73,.47,'#433a33');box(p,-5.45,.79,4.99,1.99,.08,.54,'#d3c8b7');sign(p,'RANGE LOUNGE',-5.45,.52,4.73,1.62,.28,Math.PI);
- sign(p,'RANGE LOUNGE',-6.81,.88,3.50,1.50,.24,Math.PI/2);
- // Warm gallery lights, hanging sign and a bold stylized floor emblem.
- const emblem=new Mesh(new THREE.RingGeometry(.66,.72,44),new MeshStandardMaterial({color:br,roughness:.52,side:THREE.DoubleSide}));emblem.rotation.x=-Math.PI/2;emblem.position.set(.1,.023,2.98);p.add(emblem);
- const textCanvas=document.createElement('canvas');textCanvas.width=512;textCanvas.height=256;const ctx=textCanvas.getContext('2d');ctx.clearRect(0,0,512,256);ctx.textAlign='center';ctx.font='bold 105px Georgia';ctx.fillStyle='#d7c69a';ctx.fillText('R',256,150);const tex=new THREE.CanvasTexture(textCanvas);tex.colorSpace=THREE.SRGBColorSpace;const badge=new Mesh(new THREE.PlaneGeometry(1.05,.52),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));badge.rotation.x=-Math.PI/2;badge.position.set(.1,.026,2.98);p.add(badge);
+ const titles=['OFFICE MAP','TEAM LEX','MANILA CLOCK'];
+ for(let i=0;i<3;i++){const x=(i-1)*1.78;
+   box(desk,x,1.56,.05,1.63,.88,.13,'#18262b');box(desk,x,1.56,.125,1.49,.74,.02,'#24484e');
+   sign(desk,titles[i],x,1.91,.15,1.39,.15);
+   for(let j=0;j<3;j++){box(desk,x-.41,1.70-j*.17,.153,.42,.065,.012,['#7eaf9c','#78adcc','#c7af76'][j]);box(desk,x+.22,1.70-j*.17,.154,.57,.065,.012,'#52717a')}
+   box(desk,x,1.045,.33,.64,.045,.27,'#1d282d');
+ }
+ sign(desk,'COMMAND CENTER  •  DISPLAY ONLY',0,2.45,.08,4.9,.30);
+ // Fictional armored vehicle sculpture, without any weapon or working mechanism.
+ const car=group(p,3.65,0,2.36);
+ box(car,0,.045,0,4.72,.07,3.75,'#293438');
+ box(car,0,.72,0,3.72,.72,1.84,'#34494c');
+ box(car,0,1.22,0,2.45,.54,1.68,'#4b6363');
+ box(car,.78,1.27,0,.71,.46,1.55,'#263d48');box(car,-.65,1.27,0,.63,.46,1.55,'#263d48');
+ box(car,0,1.53,0,2.49,.085,1.76,'#688082');
+ for(const x of [-1.22,1.22])for(const z of [-.98,.98]){
+   const tire=cyl(car,x,.40,z,.40,.40,.33,'#202629',16);tire.rotation.x=Math.PI/2;
+   const rim=cyl(car,x,.40,z+Math.sign(z)*.18,.20,.20,.045,'#73868a',12);rim.rotation.x=Math.PI/2;
+ }
+ for(const z of [-.58,.58]){box(car,-1.88,.80,z,.07,.20,.34,'#e9d9a2');box(car,1.88,.80,z,.07,.16,.29,'#af5653')}
+ box(car,-1.96,.52,0,.14,.22,1.95,'#242e32');box(car,1.96,.52,0,.14,.22,1.95,'#242e32');
+ for(const z of [-.93,.93]){box(car,0,.65,z,1.91,.065,.038,'#b1a16d');sign(car,'ABALAW',0,.82,z+Math.sign(z)*.018,1.05,.18,z<0?Math.PI:0)}
+ sign(p,'ARMORED VEHICLE • DISPLAY',3.65,.11,4.36,3.2,.25);
+ // Costume showroom, with the same cosmetic armor applied to the owner's avatar.
+ const plinth=group(p,-2.05,0,3.85);cyl(plinth,0,.11,0,.79,.84,.22,'#313b40',24);cyl(plinth,0,.23,0,.77,.77,.06,'#c3a36b',24);
+ const mannequin=person(plinth,{id:'keith',name:'Armor display',color:'#527eab',skin:'#d8a780'});mannequin.base.position.y=.25;mannequin.base.rotation.y=Math.PI;
+ const costume=spaceArmor(mannequin);costume.visible(true);sign(p,'SPACE MARINE COSTUME',-2.05,.14,4.85,2.4,.25);
+
  // Front/right/ceiling are visible only in first-person, preserving the cutaway overview.
  const shell=group(p);shell.visible=false;
  for(const [x,z,w,d] of [[0,5.53,14.1,.18],[7.02,0,.18,11.15]]){const b=box(shell,x,1.78,z,w,3.55,d,wall);b.castShadow=false}
@@ -288,6 +315,23 @@ function person(p,a){const base=group(p);const body=group(base);const skin=a.ski
  base.traverse(o=>{if(o.isMesh)o.userData.agentId=a.id});return {base,body,head,arms,legs,halo,mug,book}
 }
 
+function spaceArmor(a){
+ const blue='#234f88',deep='#183356',gold='#c5a657',silver='#879aa5',black='#202a39';
+ const parts=[];
+ function attach(p){const g=group(p);parts.push(g);return g}
+ const torso=attach(a.body);box(torso,0,.65,0,.64,.50,.42,blue);box(torso,0,.73,-.228,.49,.28,.055,deep);box(torso,0,.53,-.23,.48,.10,.062,gold);
+ // Bold ceremonial chest icon.
+ box(torso,0,.75,-.269,.085,.21,.025,gold);for(const x of [-.13,.13]){const wing=box(torso,x,.78,-.271,.19,.075,.026,gold);wing.rotation.z=x<0?-.35:.35}
+ box(torso,0,.76,.26,.49,.49,.18,deep);for(const x of [-.25,.25])box(torso,x,.78,.25,.18,.40,.25,blue);
+ const helmet=attach(a.head);box(helmet,0,.09,0,.51,.49,.49,blue);box(helmet,0,.29,0,.42,.13,.41,deep);box(helmet,0,.09,-.265,.39,.16,.06,silver);
+ box(helmet,0,.13,-.30,.34,.065,.012,black);for(const x of [-.105,.105])box(helmet,x,.137,-.309,.105,.037,.013,'#e9775e');
+ box(helmet,0,-.06,-.26,.22,.12,.085,deep);
+ for(const x of [-.28,.28])box(helmet,x,.06,0,.10,.19,.20,gold);
+ for(const arm of a.arms){const g=attach(arm);const cap=sphere(g,0,-.02,0,.23,blue,.76);cap.scale.z=1.05;box(g,0,-.09,0,.37,.065,.35,gold);box(g,0,-.23,0,.215,.25,.23,deep);box(g,0,-.33,0,.21,.14,.23,blue)}
+ for(const leg of a.legs){const g=attach(leg);box(g,0,-.13,0,.22,.28,.24,blue);box(g,0,-.22,-.11,.23,.13,.095,gold);box(g,0,-.34,-.05,.25,.13,.31,deep)}
+ return {visible:v=>{for(const g of parts)g.visible=v}};
+}
+
 function vector(x,z){return new Vector3(x,0,z)}
 function walkRoute(from,to){return routeXY([from.x,from.z],[to.x,to.z]).map(([x,z])=>vector(x,z))}
 function routeToDesk(pos,d){if(pos.distanceTo(d.seat)<.08)return [];const steps=walkRoute(pos,d.exit);return steps.length?[...steps,d.seat.clone()]:[]}
@@ -301,7 +345,7 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{}})
  const secretary={...person(room,secretaryInfo),agent:secretaryInfo,d:{yaw:Math.PI},sitting:false};
  secretary.base.position.copy(vector(...SECRETARY_STOPS[0].point));secretary.base.scale.setScalar(.88);
  let secretaryIndex=0,secretaryWait=SECRETARY_STOPS[0].dwell,secretaryPath=[],secretaryLabel='At reception';
- const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);owner.base.rotation.y=Math.PI;let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const ownerGoal=desks.keith.seat;
+ const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);owner.base.rotation.y=Math.PI;const ownerArmor=spaceArmor(owner);ownerArmor.visible(false);let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const ownerGoal=desks.keith.seat;
  let area='office',firstPerson=false,firstYaw=Math.PI,firstPitch=0,overviewPosition=camera.position.clone(),overviewTarget=controls.target.clone(),dragPoint=null;
  function updateFirstCamera(){if(!firstPerson)return;const [x,y,z]=lookVector(firstYaw,firstPitch);camera.position.set(owner.base.position.x,ownerSitting?1.13:1.39,owner.base.position.z);camera.lookAt(camera.position.x+x,camera.position.y+y,camera.position.z+z);camera.updateMatrixWorld()}
  function setFirstPerson(enabled){enabled=!!enabled;if(firstPerson===enabled)return;keys.clear();dragPoint=null;firstPerson=enabled;desks.setViewShell(enabled);rangeWing.setShell(enabled);
@@ -378,5 +422,5 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{}})
  renderer.render(scene,camera)}raf=requestAnimationFrame(loop);
  function zoom(f){camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update()}
  function rotate(v){const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(new Vector3(0,1,0),v);camera.position.copy(controls.target).add(off);controls.update()}
- return {zoom,rotate,goToDesk,walkOwner,setFirstPerson,setMoveKey,goToRange,goToOffice,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{camera.position.set(28.5,26.5,33.5);controls.target.set(7.02,.45,0);controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});renderer.dispose();renderer.domElement.remove()}};
+ return {zoom,rotate,setArmor:v=>ownerArmor.visible(!!v),goToDesk,walkOwner,setFirstPerson,setMoveKey,goToRange,goToOffice,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{camera.position.set(28.5,26.5,33.5);controls.target.set(7.02,.45,0);controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});renderer.dispose();renderer.domElement.remove()}};
 }
