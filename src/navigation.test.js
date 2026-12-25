@@ -16,3 +16,15 @@ test('multiple doors open independently and closed doors retain collision',()=>{
 
 test('partner and Lex entrances align with matching width',()=>{const p=doors.find(d=>d.id==='partner'),l=doors.find(d=>d.id==='lex');assert.equal(p.z,l.z);assert.equal(p.halfWidth,l.halfWidth)});
 test('round statement table blocks walking while the common hallway remains reachable',()=>{assert.ok(blocked(.35,3.55));valid([-2.25,3.55],[2.15,3.55])});
+import {RANGE_ENTRY,OFFICE_ENTRY,RANGE_PORTAL,RANGE_OFFSET} from './basement.js';
+import {routeStepClear} from './navigation.js';
+test('office and range share a connected floor and paths enter the portal in both directions',()=>{
+ for(const exit of exits){valid(exit,RANGE_ENTRY);valid(RANGE_ENTRY,exit)}
+ valid(OFFICE_ENTRY,RANGE_ENTRY);valid(RANGE_ENTRY,OFFICE_ENTRY);
+ assert.ok(!blocked(RANGE_PORTAL.x,RANGE_PORTAL.z));assert.ok(blocked(RANGE_PORTAL.x,0));assert.ok(blocked(RANGE_PORTAL.x,3));assert.ok(blocked(RANGE_OFFSET+7,0));
+});
+test('automatic path movement cannot enter the virtual metal door while closed',()=>{
+ const i=doors.findIndex(d=>d.id==='range-entry'),closed=doors.map(()=>0),open=doors.map(()=>1);
+ assert.ok(i>=0);assert.equal(routeStepClear(RANGE_PORTAL.x,RANGE_PORTAL.z,closed),false);assert.equal(routeStepClear(RANGE_PORTAL.x,RANGE_PORTAL.z,open),true);
+ const opened=advanceDoors(doors.map(()=>({hold:0,progress:0})),[[RANGE_PORTAL.x-.70,RANGE_PORTAL.z]],1);assert.equal(opened[i].progress,1);
+});

@@ -4,9 +4,9 @@ import {AGENTS} from './status.js';
 import {planDeskFirst,DESK_CYCLE_SECONDS,DESK_PERIOD_SECONDS} from './idle.js';
 import {SECRETARY_STOPS,secretaryNext} from './receptionist.js';
 import {lookVector,walkingVector,dragLook} from './view.js';
-import {BASEMENT_SPAWN,basementBlocked,validLevel} from './basement.js';
+import {RANGE_OFFSET,RANGE_ENTRY,OFFICE_ENTRY,RANGE_PORTAL} from './basement.js';
 import {displayManila} from './clock.js';
-import {route as routeXY,blocked,partitions,doors,CEILING,doorsBlocked,advanceDoors,manualBlocked} from './navigation.js';
+import {route as routeXY,blocked,partitions,doors,CEILING,doorsBlocked,advanceDoors,manualBlocked,routeStepClear} from './navigation.js';
 const {BoxGeometry,MeshStandardMaterial,Mesh,Group,Vector3,Color}=THREE;
 const materials=new Map();
 function mat(color,roughness=.85){const k=color+roughness;if(!materials.has(k))materials.set(k,new MeshStandardMaterial({color,roughness}));return materials.get(k)}
@@ -145,7 +145,10 @@ function glassRooms(p){
   box(g,0,d.height+.035,0,d.halfWidth*2+.20,.075,.11,'#536268');
   box(g,0,d.height+.095,0,d.halfWidth*2+.20,.034,.10,brass);
   const leaves=[group(g,-d.halfWidth/2,0,.042),group(g,d.halfWidth/2,0,.042)];
-  leaves.forEach((l,i)=>{pane(l,d.halfWidth,d.height);box(l,i===0?d.halfWidth*.36:-d.halfWidth*.36,1.09,.045,.034,.30,.05,'#a79a76')});
+  leaves.forEach((l,i)=>{
+    if(d.decorativeMetal){box(l,0,d.height/2,0,d.halfWidth-.035,d.height-.04,.12,'#384246');box(l,0,d.height/2,.067,d.halfWidth-.18,d.height-.29,.024,'#566164');for(let j=0;j<3;j++)box(l,0,.61+j*.48,.084,d.halfWidth-.20,.055,.022,'#b29d6e');box(l,0,1.12,-.067,d.halfWidth-.16,.40,.028,'#4e5a5d')}
+    else {pane(l,d.halfWidth,d.height);box(l,i===0?d.halfWidth*.36:-d.halfWidth*.36,1.09,.045,.034,.30,.05,'#a79a76')}
+  });
   // Small wayfinding plaque is fixed to the transom, not the moving door.
   if(d.label){const w=Math.min(1.62,d.halfWidth*1.88);sign(g,d.label,0,d.height+.30,.044,w,.20,0).material.side=THREE.FrontSide;sign(g,d.label,0,d.height+.30,-.044,w,.20,Math.PI).material.side=THREE.FrontSide}
   const indicator=box(g,0,d.height+.13,.07,.18,.042,.035,'#d5b273');const closedMat=mat('#d5b273'),openMat=mat('#77c78c');
@@ -194,7 +197,7 @@ function buildRoom(p){
  panes.push(panoramicWindow(p,-7.02,-1.43,8.2,Math.PI/2,textures.day));
  // The first-person-only shell completes the transparent isometric cutaway, so a walk-through feels enclosed.
  const viewShell=group(p);viewShell.visible=false;
- panes.push(panoramicWindow(viewShell,0,5.53,14.04,Math.PI,textures.day),panoramicWindow(viewShell,7.02,0,11.06,-Math.PI/2,textures.day));
+ panes.push(panoramicWindow(viewShell,0,5.53,14.04,Math.PI,textures.day));
  const ceiling=box(viewShell,0,3.58,0,14.02,.12,11.06,'#d9d7ce');ceiling.castShadow=false;ceiling.receiveShadow=false;
  for(const x of [-4.5,.35,4.45])for(const z of [-3,2.1]){const light=new Mesh(new BoxGeometry(1.86,.025,.24),new THREE.MeshBasicMaterial({color:'#fff1d9'}));light.position.set(x,3.502,z);viewShell.add(light)}
 
@@ -208,15 +211,21 @@ function buildRoom(p){
  const clock=digitalClock(p);executiveCarpet(p);waitingArea(p);coffee(p);reception(p);commonArea(p);
  const result=boardroom(p);result.lex=lexDesk(p);result.keith=partnerDesk(p);result.clock=clock;result.setDoor=glassRooms(p);result.setViewShell=v=>{viewShell.visible=v};result.setSky=mode=>{for(const pane of panes){pane.material.map=textures[mode]||textures.day;pane.material.needsUpdate=true}};return result;
 }
-function buildBasement(p){
+function buildRangeWing(p){
  const charcoal='#30373a',wall='#50595a',br='#b79b65',darkSteel='#252e31',slate='#394a4b';
  box(p,0,-.30,0,14.2,.52,11.3,'#22282c');box(p,0,-.018,0,14.02,.055,11.08,'#424b4b');
  // Cutaway lower-level gallery: graphite floor, softly lit decorative walls and abstract target artwork.
  for(let x=-6;x<=6;x+=2){box(p,x,.018,0,.019,.009,10.98,'#272f32')}
  for(let z=-4.5;z<=4.5;z+=1.8)box(p,0,.019,z,13.96,.009,.019,'#272f32');
- box(p,0,1.78,-5.53,14.1,3.55,.18,wall);box(p,-7.02,1.78,0,.18,3.55,11.15,wall);
+ box(p,0,1.78,-5.53,14.1,3.55,.18,wall);
+ const wallSegments=[[-5.55,RANGE_PORTAL.z-RANGE_PORTAL.halfWidth],[RANGE_PORTAL.z+RANGE_PORTAL.halfWidth,5.55]];
+ const upperWall=group(p);
+ for(const [start,end] of wallSegments){const center=(start+end)/2,depth=end-start;box(p,-7.02,.60,center,.18,1.2,depth,wall);box(upperWall,-7.02,2.37,center,.18,2.33,depth,wall)}
+ upperWall.visible=false;
+ // The threshold is a purely decorative connector in the virtual scene.
+ box(p,-7.02,.027,RANGE_PORTAL.z,.26,.035,RANGE_PORTAL.halfWidth*2,'#a28d60');
  box(p,0,.15,-5.36,13.82,.27,.11,charcoal);for(let i=-6;i<=6;i++)box(p,i,1.50,-5.37,.075,2.75,.055,darkSteel);
- box(p,0,3.13,-5.34,5.0,.46,.07,charcoal);sign(p,'ABALAW  •  B1 GUN RANGE',0,3.13,-5.29,4.86,.39);
+ box(p,0,3.13,-5.34,5.0,.46,.07,charcoal);sign(p,'ABALAW  •  RANGE WING',0,3.13,-5.29,4.86,.39);
  // The gallery's target motifs are static artwork, not aimable targets.
  const centers=[-4.92,-1.70,1.62,4.82];
  for(const [i,x] of centers.entries()){
@@ -236,17 +245,17 @@ function buildBasement(p){
  box(p,4.97,.34,3.73,2.56,.52,.82,'#3c484d');box(p,4.97,.73,3.36,2.56,.70,.18,'#3b4449');
  for(const x of [3.82,6.12])box(p,x,.57,3.73,.17,.40,.79,'#546162');for(const x of [4.37,5.57])box(p,x,.60,3.80,1.03,.13,.58,'#7c8380');
  box(p,4.70,.25,4.83,1.30,.44,.63,'#55473c');box(p,4.70,.51,4.83,1.4,.10,.70,'#c2b69d');
- box(p,-5.45,.39,4.99,1.90,.73,.47,'#433a33');box(p,-5.45,.79,4.99,1.99,.08,.54,'#d3c8b7');sign(p,'B1 • LIFT LOBBY',-5.45,.52,4.73,1.62,.28,Math.PI);
- box(p,-6.90,1.14,3.50,.07,2.23,1.57,'#989b94');box(p,-6.84,1.14,3.50,.04,2.23,.045,'#393f40');sign(p,'B1',-6.81,2.64,3.50,.85,.26,Math.PI/2);
+ box(p,-5.45,.39,4.99,1.90,.73,.47,'#433a33');box(p,-5.45,.79,4.99,1.99,.08,.54,'#d3c8b7');sign(p,'RANGE LOUNGE',-5.45,.52,4.73,1.62,.28,Math.PI);
+ sign(p,'RANGE LOUNGE',-6.81,.88,3.50,1.50,.24,Math.PI/2);
  // Warm gallery lights, hanging sign and a bold stylized floor emblem.
  const emblem=new Mesh(new THREE.RingGeometry(.66,.72,44),new MeshStandardMaterial({color:br,roughness:.52,side:THREE.DoubleSide}));emblem.rotation.x=-Math.PI/2;emblem.position.set(.1,.023,2.98);p.add(emblem);
- const textCanvas=document.createElement('canvas');textCanvas.width=512;textCanvas.height=256;const ctx=textCanvas.getContext('2d');ctx.clearRect(0,0,512,256);ctx.textAlign='center';ctx.font='bold 105px Georgia';ctx.fillStyle='#d7c69a';ctx.fillText('B1',256,150);const tex=new THREE.CanvasTexture(textCanvas);tex.colorSpace=THREE.SRGBColorSpace;const badge=new Mesh(new THREE.PlaneGeometry(1.05,.52),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));badge.rotation.x=-Math.PI/2;badge.position.set(.1,.026,2.98);p.add(badge);
+ const textCanvas=document.createElement('canvas');textCanvas.width=512;textCanvas.height=256;const ctx=textCanvas.getContext('2d');ctx.clearRect(0,0,512,256);ctx.textAlign='center';ctx.font='bold 105px Georgia';ctx.fillStyle='#d7c69a';ctx.fillText('R',256,150);const tex=new THREE.CanvasTexture(textCanvas);tex.colorSpace=THREE.SRGBColorSpace;const badge=new Mesh(new THREE.PlaneGeometry(1.05,.52),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));badge.rotation.x=-Math.PI/2;badge.position.set(.1,.026,2.98);p.add(badge);
  // Front/right/ceiling are visible only in first-person, preserving the cutaway overview.
  const shell=group(p);shell.visible=false;
  for(const [x,z,w,d] of [[0,5.53,14.1,.18],[7.02,0,.18,11.15]]){const b=box(shell,x,1.78,z,w,3.55,d,wall);b.castShadow=false}
  const ceiling=box(shell,0,3.57,0,14.1,.12,11.15,'#b5b6ac');ceiling.castShadow=false;ceiling.receiveShadow=false;
  for(const x of centers)for(const z of [-3,2.1]){const lamp=new Mesh(new BoxGeometry(1.26,.035,.23),new THREE.MeshBasicMaterial({color:'#f7e4b9'}));lamp.position.set(x,3.50,z);shell.add(lamp)}
- return {setShell:v=>{shell.visible=v}};
+ return {setShell:v=>{shell.visible=v;upperWall.visible=v}};
 }
 function person(p,a){const base=group(p);const body=group(base);const skin=a.skin;const owl=a.id==='lex';
  const suit={keith:'#23354b',lex:'#37404b',iris:'#24374b',themis:'#4d2937',chronos:'#34463d',athena:'#393047',secretary:'#31534f'}[a.id]||'#303b43';
@@ -283,37 +292,30 @@ function vector(x,z){return new Vector3(x,0,z)}
 function walkRoute(from,to){return routeXY([from.x,from.z],[to.x,to.z]).map(([x,z])=>vector(x,z))}
 function routeToDesk(pos,d){if(pos.distanceTo(d.seat)<.08)return [];const steps=walkRoute(pos,d.exit);return steps.length?[...steps,d.seat.clone()]:[]}
 function routeFromDesk(d){return [d.exit.clone()]}
-export function makeOffice(host,{onSelect,getAgents,labels}){
- const scene=new THREE.Scene(),room=group(scene),basementRoom=group(scene);basementRoom.visible=false;const basement=buildBasement(basementRoom);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;host.appendChild(renderer.domElement);
- const camera=new THREE.PerspectiveCamera(36,1,.1,120);camera.position.set(15.2,15.8,17.8);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.45,0);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=12;controls.maxDistance=35;controls.maxPolarAngle=Math.PI/2.25;controls.minPolarAngle=.36;controls.enablePan=true;controls.update();
- const ambient=new THREE.HemisphereLight('#fff1d8','#6e6956',2.1);scene.add(ambient);const sun=new THREE.DirectionalLight('#ffe3ab',3.5);sun.position.set(-8,13,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:40});sun.shadow.bias=-.00018;scene.add(sun);const fill=new THREE.DirectionalLight('#d0e3ff',1.1);fill.position.set(9,8,-7);scene.add(fill);
+export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{}}){
+ const scene=new THREE.Scene(),room=group(scene),basementRoom=group(scene,RANGE_OFFSET,0,0);const rangeWing=buildRangeWing(basementRoom);const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.17;host.appendChild(renderer.domElement);
+ const camera=new THREE.PerspectiveCamera(36,1,.1,120);camera.position.set(28.5,26.5,33.5);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(7.02,.45,0);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=12;controls.maxDistance=75;controls.maxPolarAngle=Math.PI/2.25;controls.minPolarAngle=.36;controls.enablePan=true;controls.update();
+ const ambient=new THREE.HemisphereLight('#fff1d8','#6e6956',2.1);scene.add(ambient);const sun=new THREE.DirectionalLight('#ffe3ab',3.5);sun.position.set(1,18,13);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:.1,far:65});sun.shadow.bias=-.00018;scene.add(sun);const fill=new THREE.DirectionalLight('#d0e3ff',1.1);fill.position.set(9,8,-7);scene.add(fill);
  const desks=buildRoom(room);function updateClock(){desks.clock()}updateClock();const chars={};AGENTS.forEach((a,i)=>{let model=person(room,a),d=desks[a.id];model.base.position.copy(d.seat);chars[a.id]={...model,d,agent:a,status:null,sitting:false,path:[],social:null,socialKey:''}});
  const secretaryInfo={id:'secretary',name:'Secretary',color:'#31534f',skin:'#e7bb96'};
  const secretary={...person(room,secretaryInfo),agent:secretaryInfo,d:{yaw:Math.PI},sitting:false};
  secretary.base.position.copy(vector(...SECRETARY_STOPS[0].point));secretary.base.scale.setScalar(.88);
  let secretaryIndex=0,secretaryWait=SECRETARY_STOPS[0].dwell,secretaryPath=[],secretaryLabel='At reception';
  const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);owner.base.rotation.y=Math.PI;let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set();const ownerGoal=desks.keith.seat;
- let level='office',officePose=null,rangePose=null,firstPerson=false,firstYaw=Math.PI,firstPitch=0,overviewPosition=camera.position.clone(),overviewTarget=controls.target.clone(),dragPoint=null;
+ let area='office',firstPerson=false,firstYaw=Math.PI,firstPitch=0,overviewPosition=camera.position.clone(),overviewTarget=controls.target.clone(),dragPoint=null;
  function updateFirstCamera(){if(!firstPerson)return;const [x,y,z]=lookVector(firstYaw,firstPitch);camera.position.set(owner.base.position.x,ownerSitting?1.13:1.39,owner.base.position.z);camera.lookAt(camera.position.x+x,camera.position.y+y,camera.position.z+z);camera.updateMatrixWorld()}
- function setFirstPerson(enabled){enabled=!!enabled;if(firstPerson===enabled)return;keys.clear();dragPoint=null;firstPerson=enabled;desks.setViewShell(enabled&&level==='office');basement.setShell(enabled&&level==='range');
+ function setFirstPerson(enabled){enabled=!!enabled;if(firstPerson===enabled)return;keys.clear();dragPoint=null;firstPerson=enabled;desks.setViewShell(enabled);rangeWing.setShell(enabled);
    if(enabled){overviewPosition=camera.position.clone();overviewTarget=controls.target.clone();firstYaw=owner.base.rotation.y;firstPitch=0;controls.enabled=false;owner.base.visible=false;camera.near=.035;camera.fov=74;camera.updateProjectionMatrix();updateFirstCamera()}
-   else{owner.base.visible=true;controls.enabled=true;camera.near=.1;camera.position.copy(overviewPosition);controls.target.copy(overviewTarget);camera.fov=host.clientWidth<host.clientHeight?48:36;camera.updateProjectionMatrix();controls.update()}
+   else{owner.base.visible=true;controls.enabled=true;camera.near=.1;camera.position.copy(overviewPosition);controls.target.copy(overviewTarget);camera.fov=host.clientWidth<host.clientHeight?65:39;camera.updateProjectionMatrix();controls.update()}
    host.dataset.view=enabled?'first-person':'overview';
  }
- function setLevel(next){next=validLevel(next);if(next===level)return;keys.clear();dragPoint=null;ownerPath=[];
-  const pose={position:owner.base.position.clone(),yaw:owner.base.rotation.y,sitting:ownerSitting,desk:ownerDesk};
-  if(level==='office')officePose=pose;else rangePose=pose;
-  level=next;const isOffice=level==='office',saved=isOffice?officePose:rangePose;
-  (isOffice?room:basementRoom).add(owner.base);room.visible=isOffice;basementRoom.visible=!isOffice;
-  owner.base.position.copy(saved?.position||(isOffice?desks.keith.exit:vector(...BASEMENT_SPAWN)));owner.base.rotation.y=saved?.yaw??0;
-  ownerSitting=isOffice&&!!saved?.sitting;ownerDesk=isOffice&&!!saved?.desk;owner.base.visible=!firstPerson;
-  firstYaw=owner.base.rotation.y;firstPitch=0;desks.setViewShell(firstPerson&&isOffice);basement.setShell(firstPerson&&!isOffice);
-  host.dataset.level=level;host.parentElement.dataset.level=level;lastLighting='';setLighting(lightMode);if(firstPerson)updateFirstCamera();else controls.update()
- }
- host.dataset.level='office';host.parentElement.dataset.level='office';
+ function walkTo(target){keys.clear();dragPoint=null;if(ownerSitting)walkOwner();ownerDesk=false;ownerPath=walkRoute(owner.base.position,vector(...target));return ownerPath.length>0}
+ function goToRange(){return walkTo(RANGE_ENTRY)}
+ function goToOffice(){return walkTo(OFFICE_ENTRY)}
+ host.dataset.area='office';
  host.dataset.view='overview';
- function goToDesk(){if(level!=='office')return;ownerPath=routeToDesk(owner.base.position,desks.keith);ownerDesk=ownerPath.length>0||owner.base.position.distanceTo(ownerGoal)<.08}
- function walkOwner(){ownerDesk=false;ownerPath=[];if(level==='office'&&ownerSitting){owner.base.position.copy(desks.keith.exit);owner.base.rotation.y=Math.PI}ownerSitting=false}
+ function goToDesk(){ownerPath=routeToDesk(owner.base.position,desks.keith);ownerDesk=ownerPath.length>0||owner.base.position.distanceTo(ownerGoal)<.08}
+ function walkOwner(){ownerDesk=false;ownerPath=[];if(ownerSitting){owner.base.position.copy(desks.keith.exit);owner.base.rotation.y=Math.PI}ownerSitting=false}
  function setMoveKey(key,active){if(!['w','a','s','d'].includes(key))return;if(active){if(ownerSitting)walkOwner();keys.add(key);ownerDesk=false;ownerPath=[]}else keys.delete(key)}
  function keydown(e){if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;const key=e.key.toLowerCase();if(['w','a','s','d'].includes(key)){e.preventDefault();setMoveKey(key,true)}}
  function keyup(e){setMoveKey(e.key.toLowerCase(),false)}
@@ -323,12 +325,12 @@ export function makeOffice(host,{onSelect,getAgents,labels}){
  let clickStart;
  function down(e){clickStart=[e.clientX,e.clientY];if(firstPerson){dragPoint=[e.clientX,e.clientY];try{renderer.domElement.setPointerCapture(e.pointerId)}catch{}}}
  function moveLook(e){if(!firstPerson||!dragPoint)return;const dx=e.clientX-dragPoint[0],dy=e.clientY-dragPoint[1];dragPoint=[e.clientX,e.clientY];[firstYaw,firstPitch]=dragLook(firstYaw,firstPitch,dx,dy);owner.base.rotation.y=firstYaw;updateFirstCamera()}
- function up(e){const start=clickStart;clickStart=null;dragPoint=null;if(level!=='office'||!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>6)return;
+ function up(e){const start=clickStart;clickStart=null;dragPoint=null;if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>6)return;
   const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit?.object.userData.agentId)onSelect(hit.object.userData.agentId)}
  function cancelLook(){dragPoint=null;clickStart=null}
  renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',moveLook);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',cancelLook);
- function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=firstPerson?74:(w<h?48:36);camera.updateProjectionMatrix()}const ro=new ResizeObserver(resize);ro.observe(host);resize();
- function setLighting(mode){lightMode=mode;let hr=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',hour:'numeric',hourCycle:'h23'}).format(new Date()));let v=level==='range'?'basement':mode==='auto'?(hr<6||hr>=19?'night':hr>=17?'evening':'day'):mode;if(v===lastLighting)return;lastLighting=v;if(v!=='basement')desks.setSky(v);if(v==='basement'){ambient.intensity=1.35;sun.intensity=1.50;sun.color.set('#f5deb3');fill.intensity=1.75}else if(v==='day'){ambient.intensity=2.1;sun.intensity=3.5;sun.color.set('#ffe3ab');fill.intensity=1.1}else if(v==='evening'){ambient.intensity=1.6;sun.intensity=2.2;sun.color.set('#ffad65');fill.intensity=.8}else{ambient.intensity=.7;sun.intensity=.65;sun.color.set('#b8c9ed');fill.intensity=1.2}host.parentElement.dataset.light=v}
+ function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=firstPerson?74:(w<h?65:39);camera.updateProjectionMatrix()}const ro=new ResizeObserver(resize);ro.observe(host);resize();
+ function setLighting(mode){lightMode=mode;let hr=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',hour:'numeric',hourCycle:'h23'}).format(new Date()));let v=mode==='auto'?(hr<6||hr>=19?'night':hr>=17?'evening':'day'):mode;if(v===lastLighting)return;lastLighting=v;if(v!=='basement')desks.setSky(v);if(v==='basement'){ambient.intensity=1.35;sun.intensity=1.50;sun.color.set('#f5deb3');fill.intensity=1.75}else if(v==='day'){ambient.intensity=2.1;sun.intensity=3.5;sun.color.set('#ffe3ab');fill.intensity=1.1}else if(v==='evening'){ambient.intensity=1.6;sun.intensity=2.2;sun.color.set('#ffad65');fill.intensity=.8}else{ambient.intensity=.7;sun.intensity=.65;sun.color.set('#b8c9ed');fill.intensity=1.2}host.parentElement.dataset.light=v}
  function seat(c,status,time){c.mug.visible=false;c.book.visible=false;const isWorking=status==='working';c.sitting=true;c.body.position.y=-.11;c.body.rotation.y=0;c.base.rotation.y=c.d.yaw??0;for(let i=0;i<2;i++){c.legs[i].rotation.x=-Math.PI/2.45;c.arms[i].rotation.x=-(isWorking?1.00+Math.sin(time*12+i*2)*.10:.5)}c.head.rotation.x=isWorking?.11:0;c.halo.visible=c.agent.id===selected}
  function stand(c,moving,time){c.mug.visible=false;c.book.visible=false;c.sitting=false;c.body.position.y=moving?Math.abs(Math.sin(time*8))*.035:0;c.body.rotation.y=0;c.head.rotation.x=0;for(let i=0;i<2;i++){const s=moving?Math.sin(time*9+i*Math.PI)*.48:0;c.legs[i].rotation.x=s;c.arms[i].rotation.x=-s*.75;c.arms[i].rotation.z=0}c.halo.visible=c.agent.id===selected}
  function routeSocial(c,activity){const atDesk=c.base.position.distanceTo(c.d.seat)<.2;const start=atDesk?c.d.exit:c.base.position;const path=walkRoute(start,vector(activity.x,activity.z));return path.length?[...(atDesk?routeFromDesk(c.d):[]),...path]:[]}
@@ -343,12 +345,12 @@ export function makeOffice(host,{onSelect,getAgents,labels}){
   if(!motion){secretary.base.position.copy(vector(...SECRETARY_STOPS[0].point));secretaryIndex=0;secretaryPath=[];secretaryWait=SECRETARY_STOPS[0].dwell;seat(secretary,'working',0);secretaryLabel='At reception';return}
   if(secretaryPath.length){
    const target=secretaryPath[0],delta=target.clone().sub(secretary.base.position),len=delta.length();
-   if(len<.055){secretary.base.position.copy(target);secretaryPath.shift();if(!secretaryPath.length)secretaryWait=current.dwell}
-   else {secretary.base.rotation.y=Math.atan2(-delta.x,-delta.z);const next=secretary.base.position.clone().addScaledVector(delta,Math.min(dt*1.65/len,1));if(!doorsBlocked(next.x,next.z,doorProgress)&&!blocked(next.x,next.z,.17))secretary.base.position.copy(next)}
+   if(len<.055){if(!routeStepClear(target.x,target.z,doorProgress))return;secretary.base.position.copy(target);secretaryPath.shift();if(!secretaryPath.length)secretaryWait=current.dwell}
+   else {secretary.base.rotation.y=Math.atan2(-delta.x,-delta.z);const next=secretary.base.position.clone().addScaledVector(delta,Math.min(dt*1.65/len,1));if(routeStepClear(next.x,next.z,doorProgress))secretary.base.position.copy(next)}
    stand(secretary,true,t);if(current.kind==='deliver'){secretary.book.visible=true;secretary.arms.forEach(a=>a.rotation.x=-.7)}secretaryLabel=current.kind==='desk'?'Returning to reception':'On an office round';
    return
   }
-  const near=level==='office'&&secretary.base.position.distanceTo(owner.base.position)<1.35&&current.kind!=='desk';
+  const near=secretary.base.position.distanceTo(owner.base.position)<1.35&&current.kind!=='desk';
   if(current.kind==='desk'){seat(secretary,'working',t);secretaryLabel='At reception'}
   else {stand(secretary,false,t);secretary.base.rotation.y=near?Math.atan2(secretary.base.position.x-owner.base.position.x,secretary.base.position.z-owner.base.position.z):current.yaw;
    if(current.kind==='greet'||near){secretary.arms[1].rotation.x=-.85-.25*Math.sin(t*4);secretary.arms[1].rotation.z=.22;secretary.head.rotation.x=.09*Math.sin(t*3);secretaryLabel='Greeting / assisting'}
@@ -356,25 +358,25 @@ export function makeOffice(host,{onSelect,getAgents,labels}){
   if(near)secretaryWait=Math.max(secretaryWait,.8);else secretaryWait-=dt;
   if(secretaryWait<=0){const n=secretaryNext(secretaryIndex);const dest=SECRETARY_STOPS[n];const path=walkRoute(secretary.base.position,vector(...dest.point));if(path.length){secretaryPath=path;secretaryIndex=n}else secretaryWait=2}
  }
- let prev=performance.now(),last=0,doorStates=doors.map(()=>({progress:0,hold:0})),doorProgress=doors.map(()=>0);const tmp=new Vector3();let socialEpoch='',socialRoster='',socialPlan={},idleElapsed=0;function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.06);prev=now;const t=now/1000;const positions=[...(level==='office'?[owner.base.position]:[]),secretary.base.position,...Object.values(chars).map(c=>c.base.position)];doorStates=advanceDoors(doorStates,positions.map(p=>[p.x,p.z]),dt);doorProgress=doorStates.map(d=>d.progress);desks.setDoor(doorProgress);updateSecretary(dt,t,doorProgress);if(firstPerson)updateFirstCamera();else controls.update();if(now-last>1000){setLighting(lightMode);updateClock();last=now};const states=getAgents();if(motion)idleElapsed+=dt;const cycle=Math.floor(idleElapsed/DESK_CYCLE_SECONDS),phase=idleElapsed%DESK_CYCLE_SECONDS>=DESK_PERIOD_SECONDS?'break':'desk',epoch=cycle+phase,roster=states.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id).join(',');if(epoch!==socialEpoch||roster!==socialRoster){socialEpoch=epoch;socialRoster=roster;socialPlan=planDeskFirst(states,idleElapsed)}for(const a of states){const c=chars[a.id];if(!c)continue;let s=a.status;
+ let prev=performance.now(),last=0,doorStates=doors.map(()=>({progress:0,hold:0})),doorProgress=doors.map(()=>0);const tmp=new Vector3();let socialEpoch='',socialRoster='',socialPlan={},idleElapsed=0;function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.06);prev=now;const t=now/1000;const positions=[owner.base.position,secretary.base.position,...Object.values(chars).map(c=>c.base.position)];doorStates=advanceDoors(doorStates,positions.map(p=>[p.x,p.z]),dt);doorProgress=doorStates.map(d=>d.progress);desks.setDoor(doorProgress);updateSecretary(dt,t,doorProgress);if(firstPerson)updateFirstCamera();else controls.update();if(now-last>1000){setLighting(lightMode);updateClock();last=now};const states=getAgents();if(motion)idleElapsed+=dt;const cycle=Math.floor(idleElapsed/DESK_CYCLE_SECONDS),phase=idleElapsed%DESK_CYCLE_SECONDS>=DESK_PERIOD_SECONDS?'break':'desk',epoch=cycle+phase,roster=states.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id).join(',');if(epoch!==socialEpoch||roster!==socialRoster){socialEpoch=epoch;socialRoster=roster;socialPlan=planDeskFirst(states,idleElapsed)}for(const a of states){const c=chars[a.id];if(!c)continue;let s=a.status;
   if(c.status!==s){c.status=s;c.path=[];c.social=null;c.socialKey=''}
   const act=motion?socialPlan[a.id]:null;const wantsBreak=!!act&&(s==='idle'||s==='completed');
   const key=wantsBreak?'break:'+act.kind+act.x+act.z:'desk';
   if(c.socialKey!==key){c.socialKey=key;c.social=wantsBreak?act:null;c.path=wantsBreak?routeSocial(c,act):routeToDesk(c.base.position,c.d)}
   if(!motion){c.base.position.copy(c.d.seat);seat(c,s,0)}
-  else if(c.path.length){const target=c.path[0],delta=tmp.copy(target).sub(c.base.position);const len=delta.length();if(len<.06){c.base.position.copy(target);c.path.shift()}else{const angle=Math.atan2(-delta.x,-delta.z);c.base.rotation.y=angle;const next=c.base.position.clone().addScaledVector(delta,Math.min(dt*1.75/len,1));if(!doorsBlocked(next.x,next.z,doorProgress))c.base.position.copy(next)}stand(c,true,t)}
+  else if(c.path.length){const target=c.path[0],delta=tmp.copy(target).sub(c.base.position);const len=delta.length();if(len<.06){if(routeStepClear(target.x,target.z,doorProgress)){c.base.position.copy(target);c.path.shift()}}else{const angle=Math.atan2(-delta.x,-delta.z);c.base.rotation.y=angle;const next=c.base.position.clone().addScaledVector(delta,Math.min(dt*1.75/len,1));if(routeStepClear(next.x,next.z,doorProgress))c.base.position.copy(next)}stand(c,true,t)}
   else if(!wantsBreak&&c.base.position.distanceTo(c.d.seat)<.12){seat(c,s,t)}
   else if(c.social&&(s==='idle'||s==='completed')&&Math.hypot(c.base.position.x-c.social.x,c.base.position.z-c.social.z)<.2){interact(c,c.social,t)}else{stand(c,false,t)}
-  const el=labels()[a.id];if(el){el.dataset.activity=(motion&&c.social&&['idle','completed'].includes(s)&&!c.path.length&&Math.hypot(c.base.position.x-c.social.x,c.base.position.z-c.social.z)<.2)?c.social.label:'';tmp.copy(c.base.position);tmp.y=c.sitting?1.65:1.83;tmp.project(camera);const w=host.clientWidth,h=host.clientHeight;el.style.transform='translate('+((tmp.x+1)*.5*w)+'px,'+((1-tmp.y)*.5*h)+'px) translate(-50%,-100%)';el.style.display=(level==='office'&&tmp.z<1&&tmp.x>=-1&&tmp.x<=1&&tmp.y>=-1&&tmp.y<=1)?'flex':'none'}
+  const el=labels()[a.id];if(el){el.dataset.activity=(motion&&c.social&&['idle','completed'].includes(s)&&!c.path.length&&Math.hypot(c.base.position.x-c.social.x,c.base.position.z-c.social.z)<.2)?c.social.label:'';tmp.copy(c.base.position);tmp.y=c.sitting?1.65:1.83;tmp.project(camera);const w=host.clientWidth,h=host.clientHeight;el.style.transform='translate('+((tmp.x+1)*.5*w)+'px,'+((1-tmp.y)*.5*h)+'px) translate(-50%,-100%)';el.style.display=(tmp.z<1&&tmp.x>=-1&&tmp.x<=1&&tmp.y>=-1&&tmp.y<=1)?'flex':'none'}
  }
  const ownerMoving=keys.size>0||ownerPath.length>0;
- if(keys.size){const [dx,dz]=walkingVector(keys,firstYaw,firstPerson);if(dx||dz){const v=new Vector3(dx,0,dz);const pos=owner.base.position.clone().addScaledVector(v,dt*2.4);pos.x=THREE.MathUtils.clamp(pos.x,-6.4,6.4);pos.z=THREE.MathUtils.clamp(pos.z,-4.8,5.1);const avatarPoints=[secretary,...Object.values(chars)].map(c=>[c.base.position.x,c.base.position.z]);const stop=(x,z)=>level==='range'?basementBlocked(x,z,.20):manualBlocked(x,z,doorProgress,avatarPoints,.20);if(!stop(pos.x,pos.z))owner.base.position.copy(pos);else{if(!stop(pos.x,owner.base.position.z))owner.base.position.x=pos.x;if(!stop(owner.base.position.x,pos.z))owner.base.position.z=pos.z}owner.base.rotation.y=firstPerson?firstYaw:Math.atan2(-v.x,-v.z)}}
- else if(ownerPath.length){const dst=ownerPath[0],v=dst.clone().sub(owner.base.position),len=v.length();if(len<.06){owner.base.position.copy(dst);ownerPath.shift()}else{owner.base.rotation.y=Math.atan2(-v.x,-v.z);if(firstPerson)firstYaw=owner.base.rotation.y;const next=owner.base.position.clone().addScaledVector(v,Math.min(dt*1.85/len,1));if(!doorsBlocked(next.x,next.z,doorProgress))owner.base.position.copy(next)}}
+ if(keys.size){const [dx,dz]=walkingVector(keys,firstYaw,firstPerson);if(dx||dz){const v=new Vector3(dx,0,dz);const pos=owner.base.position.clone().addScaledVector(v,dt*2.4);pos.x=THREE.MathUtils.clamp(pos.x,-6.4,RANGE_OFFSET+6.4);pos.z=THREE.MathUtils.clamp(pos.z,-4.8,5.1);const avatarPoints=[secretary,...Object.values(chars)].map(c=>[c.base.position.x,c.base.position.z]);const stop=(x,z)=>manualBlocked(x,z,doorProgress,avatarPoints,.20);if(!stop(pos.x,pos.z))owner.base.position.copy(pos);else{if(!stop(pos.x,owner.base.position.z))owner.base.position.x=pos.x;if(!stop(owner.base.position.x,pos.z))owner.base.position.z=pos.z}owner.base.rotation.y=firstPerson?firstYaw:Math.atan2(-v.x,-v.z)}}
+ else if(ownerPath.length){const dst=ownerPath[0],v=dst.clone().sub(owner.base.position),len=v.length();if(len<.06){if(routeStepClear(dst.x,dst.z,doorProgress)){owner.base.position.copy(dst);ownerPath.shift()}}else{owner.base.rotation.y=Math.atan2(-v.x,-v.z);if(firstPerson)firstYaw=owner.base.rotation.y;const next=owner.base.position.clone().addScaledVector(v,Math.min(dt*1.85/len,1));if(routeStepClear(next.x,next.z,doorProgress))owner.base.position.copy(next)}}
  if(ownerDesk&&!ownerPath.length&&owner.base.position.distanceTo(ownerGoal)<.10){if(!ownerSitting&&firstPerson)firstYaw=desks.keith.yaw;ownerSitting=true;owner.base.position.copy(ownerGoal);owner.base.rotation.y=desks.keith.yaw;owner.body.position.y=-.11;owner.legs.forEach(l=>l.rotation.x=-Math.PI/2.45);owner.arms.forEach(a=>a.rotation.x=-.55)}else{ownerSitting=false;owner.body.position.y=ownerMoving?Math.abs(Math.sin(t*8))*.035:0;owner.legs.forEach((l,i)=>l.rotation.x=ownerMoving?Math.sin(t*9+i*Math.PI)*.48:0);owner.arms.forEach((a,i)=>a.rotation.x=ownerMoving?-Math.sin(t*9+i*Math.PI)*.35:0)}
- if(firstPerson)updateFirstCamera();const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=!firstPerson&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
- const secEl=labels().secretary;if(secEl){const sub=secEl.querySelector('span');if(sub&&sub.textContent!==secretaryLabel)sub.textContent=secretaryLabel;tmp.copy(secretary.base.position);tmp.y=secretary.sitting?1.43:1.63;tmp.project(camera);secEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';secEl.style.display=level==='office'&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
+ const newArea=owner.base.position.x>RANGE_PORTAL.x?'range':'office';if(newArea!==area){area=newArea;host.dataset.area=area;onAreaChange(area)}if(firstPerson)updateFirstCamera();const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=!firstPerson&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
+ const secEl=labels().secretary;if(secEl){const sub=secEl.querySelector('span');if(sub&&sub.textContent!==secretaryLabel)sub.textContent=secretaryLabel;tmp.copy(secretary.base.position);tmp.y=secretary.sitting?1.43:1.63;tmp.project(camera);secEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';secEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  renderer.render(scene,camera)}raf=requestAnimationFrame(loop);
  function zoom(f){camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update()}
  function rotate(v){const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(new Vector3(0,1,0),v);camera.position.copy(controls.target).add(off);controls.update()}
- return {zoom,rotate,goToDesk,walkOwner,setFirstPerson,setMoveKey,setLevel,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{camera.position.set(15.2,15.8,17.8);controls.target.set(0,.45,0);controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});renderer.dispose();renderer.domElement.remove()}};
+ return {zoom,rotate,goToDesk,walkOwner,setFirstPerson,setMoveKey,goToRange,goToOffice,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{camera.position.set(28.5,26.5,33.5);controls.target.set(7.02,.45,0);controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});renderer.dispose();renderer.domElement.remove()}};
 }

@@ -1,3 +1,4 @@
+import {RANGE_OFFSET,RANGE_PORTAL,basementObstacles} from './basement.js';
 // Shared world geometry: glass partitions and furniture are both collision surfaces.
 export const CEILING=3.50;
 const wall=(x1,z1,x2,z2)=>({x1,z1,x2,z2,h:CEILING});
@@ -28,7 +29,8 @@ export const doors=[
  {id:'reception',label:'RECEPTION',x:-2.85,z:4.02,axis:'z',halfWidth:.74,height:2.42},
  {id:'coffee-side',label:'PANTRY',x:2.75,z:4.00,axis:'z',halfWidth:.76,height:2.42},
  {id:'coffee-front',label:'COFFEE BAR',x:4.64,z:2.42,axis:'x',halfWidth:.78,height:2.42},
- {id:'main',label:'',x:-6.91,z:3.72,axis:'z',halfWidth:.74,height:2.27,exterior:true}
+ {id:'main',label:'',x:-6.91,z:3.72,axis:'z',halfWidth:.74,height:2.27,exterior:true},
+ {id:'range-entry',label:'RANGE WING',x:RANGE_PORTAL.x,z:RANGE_PORTAL.z,axis:'z',halfWidth:RANGE_PORTAL.halfWidth,height:2.42,decorativeMetal:true}
 ];
 export const door=doors[0]; // compatibility for the principal entrance
 const wallRects=partitions.map(p=>({x1:Math.min(p.x1,p.x2)-.035,x2:Math.max(p.x1,p.x2)+.035,z1:Math.min(p.z1,p.z2)-.035,z2:Math.max(p.z1,p.z2)+.035}));
@@ -44,11 +46,16 @@ export const furniture=[
  {x1:2.99,x2:6.12,z1:-5.36,z2:-4.60},
  {x1:-.32,x2:1.02,z1:2.88,z2:4.22} // circular common-area table
 ];
-export const obstacles=[...furniture,...wallRects];
+const sharedWall=[
+ {x1:RANGE_PORTAL.x-.10,x2:RANGE_PORTAL.x+.10,z1:-5.40,z2:RANGE_PORTAL.z-RANGE_PORTAL.halfWidth},
+ {x1:RANGE_PORTAL.x-.10,x2:RANGE_PORTAL.x+.10,z1:RANGE_PORTAL.z+RANGE_PORTAL.halfWidth,z2:5.40}
+];
+const rangeFurniture=basementObstacles.map(r=>({...r,x1:r.x1+RANGE_OFFSET,x2:r.x2+RANGE_OFFSET}));
+export const obstacles=[...furniture,...wallRects,...sharedWall,...rangeFurniture];
 // Agent seats are entered on purpose, but manual navigation treats the chairs as furniture.
 export const chairCenters=[[-5.33,.23],[-5.33,-2.33],[-2.67,.23],[-2.67,-2.33],[4.35,-2.63],[0,-4.63],[-4.78,2.13],[4.42,4.81],[5.47,4.81]];
 const inside=(r,x,z,pad)=>x>=r.x1-pad&&x<=r.x2+pad&&z>=r.z1-pad&&z<=r.z2+pad;
-export function blocked(x,z,pad=.19){return x<-6.75+pad||x>6.75-pad||z<-5.28+pad||z>5.36-pad||obstacles.some(r=>inside(r,x,z,pad))}
+export function blocked(x,z,pad=.19){return x<-6.75+pad||x>RANGE_OFFSET+6.65-pad||z<-5.28+pad||z>5.36-pad||obstacles.some(r=>inside(r,x,z,pad))}
 function localDoor(d,x,z){return d.axis==='z'?[z-d.z,x-d.x]:[x-d.x,z-d.z]}
 export function doorBlocked(x,z,openness,pad=.19,d=door){
  const [along,normal]=localDoor(d,x,z);
@@ -63,17 +70,19 @@ export function manualBlocked(x,z,openness,avatarPoints=[],pad=.20){
  const movingDoor=Array.isArray(openness)?doorsBlocked(x,z,openness,pad):doorBlocked(x,z,openness,pad);
  return blocked(x,z,pad)||movingDoor||chairCenters.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.42+pad)||avatarPoints.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.54);
 }
-const step=.20,minX=-6.5,minZ=-5,nx=66,nz=52;
+const step=.20,minX=-6.5,minZ=-5,nx=136,nz=52;
 const cell=(i,j)=>[minX+i*step,minZ+j*step];
 export function segmentClear(a,b,pad=.19){const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.065));for(let i=0;i<=n;i++){const t=i/n;if(blocked(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,pad))return false}return true}
-function nearest(x,z){let best=null,dist=Infinity;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const p=cell(i,j);if(blocked(...p))continue;const d=(p[0]-x)**2+(p[1]-z)**2;if(d<dist){dist=d;best=[i,j]}}return best}
+const gridFree=new Map();function free(i,j){const k=j*nx+i;if(!gridFree.has(k))gridFree.set(k,!blocked(...cell(i,j)));return gridFree.get(k)}
+function nearest(x,z){let best=null,dist=Infinity;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!free(i,j))continue;const p=cell(i,j),d=(p[0]-x)**2+(p[1]-z)**2;if(d<dist&&segmentClear([x,z],p)){dist=d;best=[i,j]}}return best}
+
 export function route(from,to){
- if(blocked(...to))return [];
+ if(blocked(...from)||blocked(...to))return [];
  if(segmentClear(from,to))return [to];
  const a=nearest(...from),b=nearest(...to);if(!a||!b)return [];
  const key=(i,j)=>j*nx+i,start=key(...a),end=key(...b),q=[a],parents=new Map([[start,null]]);
  const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
- for(let n=0;n<q.length;n++){const [i,j]=q[n];if(key(i,j)===end)break;for(const [di,dj] of dirs){const x=i+di,z=j+dj,k=key(x,z);if(x<0||z<0||x>=nx||z>=nz||parents.has(k)||blocked(...cell(x,z)))continue;if(di&&dj&&(blocked(...cell(i+di,j))||blocked(...cell(i,j+dj))))continue;if(!segmentClear(cell(i,j),cell(x,z)))continue;parents.set(k,[i,j]);q.push([x,z])}}
+ for(let n=0;n<q.length;n++){const [i,j]=q[n];if(key(i,j)===end)break;for(const [di,dj] of dirs){const x=i+di,z=j+dj,k=key(x,z);if(x<0||z<0||x>=nx||z>=nz||parents.has(k)||!free(x,z))continue;if(di&&dj&&(!free(i+di,j)||!free(i,j+dj)))continue;if(!segmentClear(cell(i,j),cell(x,z)))continue;parents.set(k,[i,j]);q.push([x,z])}}
  if(!parents.has(end))return [];
  let path=[b],cur=b;while(key(...cur)!==start){cur=parents.get(key(...cur));path.push(cur)}path.reverse();
  const points=path.map(a=>cell(...a));points.push(to);
@@ -82,3 +91,5 @@ export function route(from,to){
  while(idx<points.length){let far=points.length-1;while(far>idx&&!segmentClear(here,points[far]))far--;if(!segmentClear(here,points[far]))return [];simplified.push(points[far]);here=points[far];idx=far+1}
  return simplified;
 }
+
+export function routeStepClear(x,z,progress,pad=.16){return !blocked(x,z,pad)&&!doorsBlocked(x,z,progress,pad)}
