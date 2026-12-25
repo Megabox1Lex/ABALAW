@@ -17,3 +17,6 @@ export function moveToy(position,axis,step){
  const [min,max]=bounds[axis];
  return {...position,[axis]:Math.max(min,Math.min(max,position[axis]+step))};
 }
+
+// Straight interpolation between two decorative artwork markers in the arcade.
+export function ribbonPoint(from,to,progress){const t=Math.max(0,Math.min(1,progress));return from.map((v,i)=>v+(to[i]-v)*t)}

@@ -5,7 +5,7 @@ import {planDeskFirst,DESK_CYCLE_SECONDS,DESK_PERIOD_SECONDS} from './idle.js';
 import {SECRETARY_STOPS,secretaryNext} from './receptionist.js';
 import {lookVector,walkingVector,dragLook} from './view.js';
 import {RANGE_OFFSET,RANGE_ENTRY,OFFICE_ENTRY,RANGE_PORTAL} from './basement.js';
-import {tokenPosition,tokenLit,moveToy} from './arcade.js';
+import {tokenPosition,tokenLit,moveToy,ribbonPoint} from './arcade.js';
 import {displayManila} from './clock.js';
 import {route as routeXY,blocked,partitions,doors,CEILING,doorsBlocked,advanceDoors,manualBlocked,routeStepClear} from './navigation.js';
 const {BoxGeometry,MeshStandardMaterial,Mesh,Group,Vector3,Color}=THREE;
@@ -472,7 +472,7 @@ function arcadeRibbons(scene){
  let start=0,from=new Vector3(),to=new Vector3(),count=0,active=false;
  return {play(origin,destination,style,mode){from.copy(origin);to.copy(destination);start=performance.now();count=mode==='auto'&&['handgun','rifle','heavy'].includes(style)?4:1;active=true;for(const r of ribbons){r.g.visible=false;r.halo.material.color.set(style==='bow'?'#9efbd6':style==='heavy'?'#ffc46e':'#8ad9ff')}},
  advance(now){if(!active)return false;const elapsed=(now-start)/1000;if(elapsed>1.0||!Number.isFinite(elapsed)){active=false;for(const r of ribbons)r.g.visible=false;return false}
-  for(let i=0;i<ribbons.length;i++){const r=ribbons[i],u=(elapsed-i*.14)/.48;r.g.visible=i<count&&u>=0&&u<=1;if(!r.g.visible)continue;const eased=Math.max(0,Math.min(1,u));r.g.position.lerpVectors(from,to,eased);r.g.position.y+=Math.sin(eased*Math.PI)*.40;r.g.lookAt(to);r.core.material.opacity=1-eased*.37;r.halo.material.opacity=.75*(1-eased*.4)}
+  for(let i=0;i<ribbons.length;i++){const r=ribbons[i],u=(elapsed-i*.14)/.48;r.g.visible=i<count&&u>=0&&u<=1;if(!r.g.visible)continue;const eased=Math.max(0,Math.min(1,u));r.g.position.fromArray(ribbonPoint(from.toArray(),to.toArray(),eased));r.g.lookAt(to);r.core.material.opacity=1-eased*.37;r.halo.material.opacity=.75*(1-eased*.4)}
   return true
  },clear(){active=false;for(const r of ribbons)r.g.visible=false}};
 }
