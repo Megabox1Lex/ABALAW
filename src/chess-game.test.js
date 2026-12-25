@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newChessGame,chessSnapshot,selectChessSquare} from './chess-game.js';
+test('initial chess board has 32 pieces, white turn and legal pawn destinations',()=>{const game=newChessGame();const state=chessSnapshot(game,'e2');assert.equal(state.squares.filter(s=>s.piece).length,32);assert.equal(state.turn,'w');assert.deepEqual(new Set(state.legal),new Set(['e3','e4']));});
+test('two-square selection validates turns and rejects illegal moves',()=>{const g=newChessGame();assert.equal(selectChessSquare(g,null,'e7'),null);assert.equal(selectChessSquare(g,null,'e2'),'e2');assert.equal(selectChessSquare(g,'e2','e5'),'e2');assert.equal(selectChessSquare(g,'e2','e4'),null);assert.equal(g.get('e4').type,'p');assert.equal(g.turn(),'b');assert.deepEqual(chessSnapshot(g).last,['e2','e4']);g.undo();assert.equal(g.turn(),'w');assert.equal(g.get('e2').type,'p')});
+test('recognises checkmate and ends play',()=>{const g=newChessGame();for(const m of ['f3','e5','g4','Qh4#'])g.move(m);const s=chessSnapshot(g);assert.equal(s.over,true);assert.equal(s.status,'Black wins by checkmate');assert.equal(selectChessSquare(g,null,'e2'),null)});
+test('promotion choice is honoured',()=>{const g=newChessGame();g.load('7k/P7/8/8/8/8/8/7K w - - 0 1');selectChessSquare(g,'a7','a8','n');assert.equal(g.get('a8').type,'n');assert.equal(g.get('a8').color,'w')});
+test('castling validated and reflected on the board',()=>{const g=newChessGame();g.load('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');assert.ok(chessSnapshot(g,'e1').legal.includes('g1'));selectChessSquare(g,'e1','g1');assert.equal(g.get('g1').type,'k');assert.equal(g.get('f1').type,'r')});

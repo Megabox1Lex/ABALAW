@@ -5,6 +5,7 @@ import {SUPABASE_URL,SUPABASE_KEY} from './config';
 import {LABELS,deriveRows} from './status';
 import {displayManila} from './clock';
 import {makeOffice} from './office';
+import {newChessGame,chessSnapshot,selectChessSquare,PIECE_NAMES,PIECE_ICONS} from './chess-game';
 import {newMatch,playRound,tokenLit,TURN_LIMIT} from './arcade';
 import './style.css';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
@@ -15,6 +16,14 @@ function Office(){
  const [rows,setRows]=useState([]),[connection,setConnection]=useState('Connecting…'),[selected,setSelected]=useState('lex'),[lighting,setLighting]=useState('auto'),[panel,setPanel]=useState(true),[firstPerson,setFirstPerson]=useState(false),[area,setArea]=useState('office'),[armor,setArmor]=useState(false),[costumePulse,setCostumePulse]=useState(false),[webgl,setWebgl]=useState(true),[tick,setTick]=useState(Date.now()),[motion,setMotion]=useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [arcadeTab,setArcadeTab]=useState('range'),[match,setMatch]=useState(newMatch),[token,setToken]=useState(0),[bow,setBow]=useState(false),[shotStyle,setShotStyle]=useState('handgun'),[arcadeOpen,setArcadeOpen]=useState(true),[gear,setGear]=useState('handgun'),[fireMode,setFireMode]=useState('single'),[practice,setPractice]=useState(false),[shotOutcome,setShotOutcome]=useState(null),[pulseMode,setPulseMode]=useState('single');
  const matchRef=useRef(match);matchRef.current=match;
+ const chessGame=useRef(null),chessSelected=useRef(null),promotionRef=useRef('q');
+ if(!chessGame.current)chessGame.current=newChessGame();
+ const [chessState,setChessState]=useState(()=>chessSnapshot(chessGame.current)),[promotion,setPromotion]=useState('q');
+ promotionRef.current=promotion;
+ function chessClick(square){chessSelected.current=selectChessSquare(chessGame.current,chessSelected.current,square,promotionRef.current);setChessState(chessSnapshot(chessGame.current,chessSelected.current))}
+ function resetChess(){chessGame.current=newChessGame();chessSelected.current=null;setChessState(chessSnapshot(chessGame.current))}
+ function undoChess(){chessGame.current.undo();chessSelected.current=null;setChessState(chessSnapshot(chessGame.current))}
+
  const host=useRef(null),scene=useRef(null),labels=useRef({}),agentState=useRef([]),pulseTimeout=useRef(null);
  const agents=useMemo(()=>deriveRows(rows,'live',tick),[rows,tick]);agentState.current=agents;
  const current=agents.find(a=>a.id===selected)||agents[0];
@@ -23,8 +32,9 @@ function Office(){
   const refresh=async()=>{const n=++sequence;const {data,error}=await db.from('team_lex_presence').select('id,status,last_verified_at,expires_at');if(cancelled||n!==sequence)return;if(error){setRows([]);setConnection('Unavailable');}else{setRows(data||[]);setConnection(subscribed?'Live feed connected':'Polling status');setTick(Date.now())}};
   refresh();const ch=db.channel('team-lex-public-presence').on('postgres_changes',{event:'*',schema:'public',table:'team_lex_presence'},()=>refresh()).subscribe(s=>{if(cancelled)return;subscribed=s==='SUBSCRIBED';if(subscribed)refresh();else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){setConnection('Reconnecting…');refresh()}});
   const t=setInterval(refresh,30000);return()=>{cancelled=true;clearInterval(t);db.removeChannel(ch)}},[]);
- useEffect(()=>{try{scene.current=makeOffice(host.current,{onSelect:setSelected,getAgents:()=>agentState.current,labels:()=>labels.current,onAreaChange:setArea,onArcadeTick:setToken,onGearSelect:k=>{chooseGear(k);setArcadeTab('range')}});scene.current.setMatch(matchRef.current);}catch(e){console.warn('3D unavailable',e);setWebgl(false)}return()=>{scene.current?.dispose();scene.current=null}},[]);
+ useEffect(()=>{try{scene.current=makeOffice(host.current,{onSelect:setSelected,getAgents:()=>agentState.current,labels:()=>labels.current,onAreaChange:setArea,onArcadeTick:setToken,onGearSelect:k=>{chooseGear(k);setArcadeTab('range')},onChessSquare:square=>{setArcadeOpen(true);setArcadeTab('chess');chessClick(square)}});scene.current.setMatch(matchRef.current);scene.current.setChess(chessSnapshot(chessGame.current));}catch(e){console.warn('3D unavailable',e);setWebgl(false)}return()=>{scene.current?.dispose();scene.current=null}},[]);
  useEffect(()=>{scene.current?.setLighting(lighting)},[lighting]);useEffect(()=>{scene.current?.setMotion(motion)},[motion]);useEffect(()=>{scene.current?.setSelected(selected)},[selected]);useEffect(()=>{scene.current?.setFirstPerson(firstPerson)},[firstPerson]);useEffect(()=>{scene.current?.setArmor(armor)},[armor]);useEffect(()=>{scene.current?.setBow(area==='range'&&bow);scene.current?.setGear(area==='range'&&!bow?gear:'')},[bow,gear,area]);
+ useEffect(()=>{scene.current?.setChess(chessState)},[chessState]);
  const count=s=>agents.filter(a=>a.status===s).length;
  useEffect(()=>()=>clearTimeout(pulseTimeout.current),[]);
  useEffect(()=>{if(area!=='range'){clearTimeout(pulseTimeout.current);setCostumePulse(false);setBow(false)}},[area]);
@@ -55,9 +65,9 @@ function Office(){
 
  {(area==='range'||armor)&&<button className="armor-toggle" disabled={!webgl} aria-pressed={armor} onClick={()=>setArmor(v=>!v)}>{armor?'Remove tactical suit':'Wear tactical suit'}</button>}
  {area==='range'&&armor&&<div className="costume-controls"><button disabled={!webgl||firstPerson} onClick={()=>scene.current?.inspectCostume()}>Inspect suit</button><small>Tactical costume</small></div>}
- {area==='range'&&<div className={'arcade-panel'+(!arcadeOpen?' collapsed':'')}>
+ {area==='range'&&<div className={'arcade-panel'+(!arcadeOpen?' collapsed':'')+(arcadeTab==='chess'&&arcadeOpen?' chess-open':'')}>
  <button className="arcade-heading" aria-expanded={arcadeOpen} onClick={()=>setArcadeOpen(v=>!v)}><span>ARCADE &amp; EXHIBITS</span><span>{arcadeOpen?'−':'+'}</span></button>
- {arcadeOpen&&<><div className="arcade-tabs">{[['range','Range'],['rack','Gear'],['turret','Turret'],['drone','Drone']].map(([id,label])=><button key={id} aria-pressed={arcadeTab===id} onClick={()=>setArcadeTab(id)}>{label}</button>)}</div>
+ {arcadeOpen&&<><div className="arcade-tabs">{[['range','Range'],['rack','Gear'],['turret','Turret'],['drone','Drone'],['chess','Chess']].map(([id,label])=><button key={id} aria-pressed={arcadeTab===id} onClick={()=>setArcadeTab(id)}>{label}</button>)}</div>
  {arcadeTab==='range'&&<div className="arcade-body">
  <div className="arcade-scores">{match.players.map((p,i)=><div key={i} className={i===match.turn&&!match.finished?'turn':''}><span>PLAYER {i+1}{i===match.turn&&!match.finished?' • TURN':''}</span><strong>{String(p.points).padStart(2,'0')}</strong><small>{p.attempts}/{TURN_LIMIT} tries · {p.hits} hits</small></div>)}</div>
  <div className="arcade-track" aria-label="Moving arcade target"><div className="arcade-zone"/><i className={tokenLit(token)?'lit':''} style={{left:((token+1)*.5*100)+'%'}}/></div>
@@ -69,6 +79,20 @@ function Office(){
  <div className="arcade-actions"><button className="arcade-reset" onClick={resetMatch}>New match</button><button aria-pressed={practice} onClick={()=>setPractice(v=>!v)}>{practice?'Practice ON':'Practice OFF'}</button></div><small>Local arcade game. Auto displays repeated light pulses; one scored turn.</small>
  </div>}
  {arcadeTab==='rack'&&<div className="arcade-body"><div className="arcade-kicker">EQUIPMENT WALL</div><p>Select a virtual costume prop, then play the timing game in Range.</p><div className="gear-options">{Object.entries(EQUIPMENT).map(([id,label])=><button key={id} aria-pressed={!bow&&gear===id} onClick={()=>chooseGear(id)}>{label}</button>)}<button aria-pressed={bow} onClick={()=>setBow(true)}>Bow and arrow</button></div><div className="arcade-actions"><button disabled={firstPerson} onClick={()=>scene.current?.focusDisplay('rack')}>View wall</button><button onClick={()=>setArcadeTab('range')}>Play range</button></div><small>Nonphysical arcade props.</small></div>}
+ {arcadeTab==='chess'&&<div className="arcade-body chess-panel">
+ <div className="chess-title"><div><div className="arcade-kicker">CHESS LOUNGE</div><div className="chess-status" aria-live="polite">{chessState.status}</div></div><span className={'chess-turn '+(chessState.turn==='w'?'white':'black')}>♚</span></div>
+ <div className="chess-grid" aria-label="Chessboard">
+ {chessState.squares.map(({square,r,c,piece})=><button key={square} className={'chess-square '+((r+c)%2?'dark':'light')+(chessState.selected===square?' selected':'')+(chessState.legal.includes(square)?' legal':'')+(chessState.last.includes(square)?' last':'')} aria-label={square+(piece?' '+(piece.color==='w'?'white':'black')+' '+PIECE_NAMES[piece.type]:' empty')} aria-pressed={chessState.selected===square} onClick={()=>chessClick(square)}>
+ {c===0&&<small className="rank-label">{8-r}</small>}{r===7&&<small className="file-label">{square[0]}</small>}
+ {piece&&<span className={'chess-piece '+(piece.color==='w'?'white':'black')}>{PIECE_ICONS[piece.type]}</span>}
+ {chessState.legal.includes(square)&&!piece&&<i className="chess-dot" aria-hidden="true"/>}</button>)}
+ </div>
+ <div className="chess-help">Tap a piece, then a highlighted square. Play locally with a friend.</div>
+ <label className="arcade-select">Promote to <select value={promotion} onChange={e=>setPromotion(e.target.value)}><option value="q">Queen</option><option value="r">Rook</option><option value="b">Bishop</option><option value="n">Knight</option></select></label>
+ <div className="chess-history" aria-label="Move history">{chessState.history.length?chessState.history.map((m,i)=><span key={i}>{i%2===0?<b>{Math.floor(i/2)+1}.</b>:null}{m}</span>):<span>No moves yet</span>}</div>
+ <div className="arcade-actions"><button onClick={undoChess} disabled={!chessState.history.length}>Undo move</button><button onClick={resetChess}>New game</button></div>
+ <button disabled={firstPerson} onClick={()=>scene.current?.focusChess()}>View 3D chess set</button>
+ </div>}
  {arcadeTab==='turret'&&<div className="arcade-body"><div className="arcade-kicker">ROOFTOP DISPLAY</div><p>Rotate the sci-fi display turret on the vehicle.</p><div className="arcade-actions"><button onClick={()=>scene.current?.rotateDisplay(-.45)} aria-label="Rotate display turret left">↶ Left</button><button onClick={()=>scene.current?.rotateDisplay(.45)} aria-label="Rotate display turret right">Right ↷</button></div><button disabled={firstPerson} onClick={()=>scene.current?.focusDisplay('turret')}>View vehicle</button><small>Animated display only.</small></div>}
  {arcadeTab==='drone'&&<div className="arcade-body"><div className="arcade-kicker">UNARMED TOY DRONE</div><p>Fly the virtual camera toy around the wing.</p><div className="drone-directions">{[['z',-.45,'↑','Drone forward'],['x',-.45,'←','Drone left'],['z',.45,'↓','Drone back'],['x',.45,'→','Drone right'],['y',.25,'⇧','Drone up'],['y',-.25,'⇩','Drone down']].map(([axis,step,icon,label])=><button key={label} aria-label={label} onClick={()=>scene.current?.moveDrone(axis,step)}>{icon}</button>)}</div><div className="arcade-actions"><button onClick={()=>scene.current?.resetDrone()}>Return toy</button><button disabled={firstPerson} onClick={()=>scene.current?.focusDisplay('drone')}>View drone</button></div><small>Virtual scene controls, not real flight controls.</small></div>}
  </>}
