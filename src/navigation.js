@@ -30,7 +30,8 @@ export const doors=[
  {id:'coffee-side',label:'PANTRY',x:2.75,z:4.00,axis:'z',halfWidth:.76,height:2.42},
  {id:'coffee-front',label:'COFFEE BAR',x:4.64,z:2.42,axis:'x',halfWidth:.78,height:2.42},
  {id:'main',label:'',x:-6.91,z:3.72,axis:'z',halfWidth:.74,height:2.27,exterior:true},
- {id:'range-entry',label:'RANGE WING',x:RANGE_PORTAL.x,z:RANGE_PORTAL.z,axis:'z',halfWidth:RANGE_PORTAL.halfWidth,height:2.42,decorativeMetal:true}
+ {id:'range-entry',label:'RANGE WING',x:RANGE_PORTAL.x,z:RANGE_PORTAL.z,axis:'z',halfWidth:RANGE_PORTAL.halfWidth,height:2.42,decorativeMetal:true},
+ {id:'command-room',label:'COMMAND ROOM',x:RANGE_OFFSET+2.14,z:-1.72,axis:'x',halfWidth:.96,height:2.42}
 ];
 export const door=doors[0]; // compatibility for the principal entrance
 const wallRects=partitions.map(p=>({x1:Math.min(p.x1,p.x2)-.035,x2:Math.max(p.x1,p.x2)+.035,z1:Math.min(p.z1,p.z2)-.035,z2:Math.max(p.z1,p.z2)+.035}));

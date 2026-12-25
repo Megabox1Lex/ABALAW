@@ -29,7 +29,7 @@ test('automatic path movement cannot enter the virtual metal door while closed',
  const opened=advanceDoors(doors.map(()=>({hold:0,progress:0})),[[RANGE_PORTAL.x-.70,RANGE_PORTAL.z]],1);assert.equal(opened[i].progress,1);
 });
 test('armory display destinations and all return paths remain clear',()=>{
- const points=[[-4.65,-1.0],[2.6,-3.35],[-2.05,2.35],[3.65,.43]].map(([x,z])=>[x+RANGE_OFFSET,z]);
+ const points=[[-4.65,-1.0],[2.15,-2.38],[-2.05,2.35],[3.65,.43],[-5.55,2.70]].map(([x,z])=>[x+RANGE_OFFSET,z]);
  for(const point of points){valid(RANGE_ENTRY,point);valid(point,OFFICE_ENTRY)}
  for(const [x,z] of [[-1.78,-4.8],[-2.05,3.85],[3.65,2.36],[2.6,-4.72]])assert.ok(blocked(x+RANGE_OFFSET,z));
 });

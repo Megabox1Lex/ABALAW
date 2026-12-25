@@ -228,6 +228,39 @@ function buildRangeWing(p){
  box(p,0,3.13,-5.34,5.0,.46,.07,charcoal);sign(p,'ABALAW  •  ARMORY',0,3.13,-5.29,4.86,.39);
  // Fictional exhibition props only; no live surveillance, weapons or vehicle controls.
  const centers=[-4.65,0,4.65];
+ // Stylized room dividers: full-height clear panels above a low graphite base.
+ // These partitions serve the virtual cutaway display, not a real protection system.
+ const roomGlass=new MeshStandardMaterial({color:'#9cb9bd',transparent:true,opacity:.12,roughness:.18,depthWrite:false,side:THREE.DoubleSide});
+ function divider(x1,z1,x2,z2,caption){
+   const g=group(p,(x1+x2)/2,0,(z1+z2)/2);const length=Math.hypot(x2-x1,z2-z1);g.rotation.y=Math.atan2(z1-z2,x2-x1);
+   box(g,0,.36,0,length,.72,.12,'#343e43');box(g,0,.76,0,length,.09,.15,'#9aa6a5');
+   const pane=new Mesh(new BoxGeometry(length,2.68,.035),roomGlass);pane.position.y=2.09;g.add(pane);
+   for(const x of [-length/2+.03,length/2-.03])box(g,x,1.75,0,.055,3.50,.10,'#677478');
+   box(g,0,3.46,0,length,.07,.10,'#677478');if(caption)sign(g,caption,0,.51,.075,Math.min(2.4,length-.18),.20);
+ }
+ // A single display gallery screened from the other exhibits.
+ divider(-3.18,-5.36,-3.18,-.28,'RANGE GALLERY');
+ // The command room has an independent automatic virtual glass entrance.
+ divider(-.55,-5.36,-.55,-1.72);
+ divider(-.55,-1.72,1.18,-1.72);
+ divider(3.10,-1.72,6.68,-1.72,'COMMAND CENTER');
+ divider(6.68,-1.72,6.68,-5.36);
+ box(p,2.15,.024,-1.72,1.92,.018,.17,'#b79b65');
+
+ box(p,3.05,.027,-3.41,6.85,.018,3.16,'#273337');
+ for(const x of [1.02,2.60,4.18])chair(p,x,-3.27,'#bfa66e');
+ // Reading lounge: warm dark upholstery and brass-trimmed coffee table.
+ const lounge=group(p,-5.03,0,4.58);box(lounge,0,.022,-.59,2.9,.023,2.12,'#45473f');
+ box(lounge,0,.34,0,2.20,.35,.78,'#242b31');box(lounge,0,.75,.36,2.2,.67,.18,'#2b333a');
+ for(const x of [-.69,0,.69]){box(lounge,x,.55,-.04,.63,.15,.61,'#526067');box(lounge,x,.82,.24,.63,.44,.11,'#414e56')}
+ for(const x of [-1.03,1.03]){box(lounge,x,.66,0,.18,.40,.81,'#2c353b');box(lounge,x,.88,0,.23,.07,.80,'#526067');box(lounge,x,.14,0,.09,.19,.55,'#b49a66')}
+ const sideChair=group(p,-3.48,0,3.72);sideChair.rotation.y=Math.PI/2;
+ box(sideChair,0,.37,0,.78,.37,.76,'#2b333a');box(sideChair,0,.57,0,.65,.16,.64,'#59666b');box(sideChair,0,.85,.33,.79,.61,.18,'#344047');
+ for(const x of [-.39,.39])box(sideChair,x,.72,.02,.12,.33,.65,'#424e56');
+ cyl(p,-4.65,.23,3.45,.082,.22,.42,'#b39a66');cyl(p,-4.65,.48,3.45,.44,.44,.075,'#202b31',24);
+ box(p,-4.75,.535,3.46,.30,.035,.20,'#a99b7e');cyl(p,-4.43,.59,3.46,.075,.07,.14,'#eee3c8',12);
+ sign(p,'LOUNGE',-5.03,.12,5.15,2.05,.22,Math.PI);
+
  const gallery=group(p,-4.65,0,-4.82);
  box(gallery,0,1.38,0,2.28,2.12,.16,'#232a2c');box(gallery,0,1.55,.10,1.65,1.50,.04,'#e4dfcc');
  for(const [r,col] of [[.64,'#4b5d5d'],[.50,'#e6ddc9'],[.36,'#9b4c40'],[.23,'#dfc68e'],[.11,'#333b3b']]){
@@ -257,20 +290,48 @@ function buildRangeWing(p){
    box(desk,x,1.045,.33,.64,.045,.27,'#1d282d');
  }
  sign(desk,'COMMAND CENTER  •  DISPLAY ONLY',0,2.45,.08,4.9,.30);
- // Fictional armored vehicle sculpture, without any weapon or working mechanism.
+ // Static stylized dark Humvee-inspired vehicle artwork; no operating systems or weapons.
  const car=group(p,3.65,0,2.36);
  box(car,0,.045,0,4.72,.07,3.75,'#293438');
- box(car,0,.72,0,3.72,.72,1.84,'#34494c');
- box(car,0,1.22,0,2.45,.54,1.68,'#4b6363');
- box(car,.78,1.27,0,.71,.46,1.55,'#263d48');box(car,-.65,1.27,0,.63,.46,1.55,'#263d48');
- box(car,0,1.53,0,2.49,.085,1.76,'#688082');
- for(const x of [-1.22,1.22])for(const z of [-.98,.98]){
-   const tire=cyl(car,x,.40,z,.40,.40,.33,'#202629',16);tire.rotation.x=Math.PI/2;
-   const rim=cyl(car,x,.40,z+Math.sign(z)*.18,.20,.20,.045,'#73868a',12);rim.rotation.x=Math.PI/2;
+ const paint='#252a2e',edge='#383f44',window='#182b36',rubber='#14191e',trim='#687177';
+ box(car,0,.68,0,3.80,.55,1.80,paint);
+ box(car,0,.99,0,3.55,.26,1.86,edge);
+ // Angular hood, stepped passenger cabin, sloped glass panels and roof detailing.
+ box(car,-1.35,1.12,0,1.16,.21,1.68,paint);
+ for(const z of [-.55,.55])box(car,-1.38,1.24,z,.88,.035,.035,edge);
+ box(car,.46,1.39,0,2.02,.54,1.63,paint);
+ const wind=box(car,-.61,1.46,0,.055,.48,1.52,window);wind.rotation.z=-.34;
+ box(car,-.44,1.66,0,.21,.064,1.65,edge);
+ box(car,1.50,1.40,0,.045,.40,1.41,window);
+ box(car,.50,1.72,0,2.22,.095,1.75,edge);
+ // Subtle sculpted visual trim, four visible doors and dark tinted cabin windows.
+ for(const z of [-.846,.846]){
+   for(const x of [-.10,.88]){
+    box(car,x,1.43,z,.78,.34,.037,window);box(car,x,1.25,z,.86,.042,.039,trim);
+    box(car,x,1.06,z,.86,.34,.045,paint);box(car,x+.27,1.15,z+Math.sign(z)*.034,.17,.043,.027,'#838a89');
+   }
+   for(const x of [-.60,.43,1.45])box(car,x,1.41,z,.043,.52,.049,edge);
+   box(car,.38,.74,z+Math.sign(z)*.08,2.20,.11,.16,'#343c42');
+   box(car,-.84,1.39,z+Math.sign(z)*.12,.22,.14,.15,'#30393e');
  }
- for(const z of [-.58,.58]){box(car,-1.88,.80,z,.07,.20,.34,'#e9d9a2');box(car,1.88,.80,z,.07,.16,.29,'#af5653')}
- box(car,-1.96,.52,0,.14,.22,1.95,'#242e32');box(car,1.96,.52,0,.14,.22,1.95,'#242e32');
- for(const z of [-.93,.93]){box(car,0,.65,z,1.91,.065,.038,'#b1a16d');sign(car,'ABALAW',0,.82,z+Math.sign(z)*.018,1.05,.18,z<0?Math.PI:0)}
+ // Broad, detailed artist-mode wheels and flared wheel arches.
+ for(const x of [-1.20,1.24])for(const z of [-1.00,1.00]){
+   const tire=cyl(car,x,.43,z,.43,.43,.35,rubber,24);tire.rotation.x=Math.PI/2;
+   const rim=cyl(car,x,.43,z+Math.sign(z)*.19,.24,.24,.048,trim,16);rim.rotation.x=Math.PI/2;
+   const hub=cyl(car,x,.43,z+Math.sign(z)*.22,.11,.11,.035,'#343d43',12);hub.rotation.x=Math.PI/2;
+   for(let j=0;j<8;j++){const phi=j*Math.PI/4;const l=box(car,x+.15*Math.cos(phi),.43+.15*Math.sin(phi),z+Math.sign(z)*.221,.035,.035,.026,'#c0c6c3');l.rotation.z=phi}
+   box(car,x,.91,z,1.00,.12,.39,edge);
+   for(const dx of [-.44,.44])box(car,x+dx,.75,z,.11,.22,.37,edge);
+ }
+ // Front grille, bumper, lights and tail trim are solely decorative meshes.
+ box(car,-1.94,.96,0,.12,.39,1.69,'#1a2227');
+ for(let j=-3;j<=3;j++)box(car,-2.012,.96,j*.115,.027,.29,.047,'#596267');
+ for(const z of [-.64,.64]){const light=cyl(car,-2.019,.98,z,.145,.145,.065,'#d9d5b7',16);light.rotation.z=Math.PI/2;box(car,1.92,.91,z,.07,.25,.24,'#863b3b');box(car,1.93,1.02,z,.075,.06,.23,'#c08948')}
+ box(car,-2.02,.56,0,.17,.20,2.03,'#343c41');box(car,1.97,.56,0,.18,.18,1.93,'#353c41');
+ for(const z of [-.61,.61])box(car,-2.02,.66,z,.19,.19,.23,edge);
+ for(const z of [-.57,.57])box(car,.5,1.80,z,2.1,.06,.06,'#1b2226');
+ for(const x of [-.26,1.22])box(car,x,1.81,0,.06,.06,1.24,'#30383d');
+ for(const z of [-.93,.93])sign(car,'ABALAW',.42,.89,z+Math.sign(z)*.023,.91,.14,z<0?Math.PI:0);
  sign(p,'ARMORED VEHICLE • DISPLAY',3.65,.11,4.36,3.2,.25);
  // Costume showroom, with the same cosmetic armor applied to the owner's avatar.
  const plinth=group(p,-2.05,0,3.85);cyl(plinth,0,.11,0,.79,.84,.22,'#313b40',24);cyl(plinth,0,.23,0,.77,.77,.06,'#c3a36b',24);
