@@ -9,7 +9,7 @@ export const basementObstacles=[
  {x1:-3.25,x2:-3.11,z1:-5.36,z2:-.28}, // display divider
  {x1:-.62,x2:-.48,z1:-5.36,z2:-1.72}, // command room left
  {x1:-.55,x2:1.18,z1:-1.79,z2:-1.65}, // front with open door
- {x1:3.10,x2:6.68,z1:-1.79,z2:-1.65},
+ {x1:3.10,x2:6.68,z1:-1.79,z2:-1.33},
  {x1:6.61,x2:6.75,z1:-5.36,z2:-1.72},
  ...[1.02,2.60,4.18].map(x=>({x1:x-.37,x2:x+.37,z1:-3.66,z2:-2.86})), // chairs
  {x1:1.51,x2:5.79,z1:1.02,z2:3.70}, // static vehicle sculpture
