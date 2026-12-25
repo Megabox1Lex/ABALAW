@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {planIdle} from './idle.js';
+test('idle pair converses face to face; other idle agents choose unique activities',()=>{const r=planIdle(['a','b','c','d','e'].map(id=>({id,status:'idle'})));assert.equal(r.a.kind,'chat');assert.equal(r.b.kind,'chat');assert.equal(r.a.yaw,-r.b.yaw);assert.deepEqual(new Set([r.c.kind,r.d.kind,r.e.kind]),new Set(['coffee','reading','lounge']))});
+test('working and unknown never assigned decorative idle interaction',()=>{const r=planIdle([{id:'a',status:'working'},{id:'b',status:'unknown'},{id:'c',status:'completed'}]);assert.equal(Object.keys(r).length,1);assert.ok(r.c.kind!=='chat')});
+test('activities rotate across cycles without fabricating statuses',()=>{const agents=[{id:'a',status:'idle'},{id:'b',status:'idle'},{id:'c',status:'idle'}];assert.notDeepEqual(planIdle(agents,0),planIdle(agents,1));assert.equal(agents[0].status,'idle')});
