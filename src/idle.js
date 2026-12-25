@@ -1,7 +1,7 @@
 // Pure decorative animation planner; agent status is never changed here.
 export const IDLE_ACTIVITIES={
- chatLeft:{kind:'chat',x:-1.55,z:1.83,yaw:-Math.PI/2,label:'Chatting'},
- chatRight:{kind:'chat',x:.10,z:1.83,yaw:Math.PI/2,label:'Chatting'},
+ chatLeft:{kind:'chat',x:-1.05,z:2.15,yaw:-Math.PI/2,label:'Chatting'},
+ chatRight:{kind:'chat',x:.65,z:2.15,yaw:Math.PI/2,label:'Chatting'},
  coffee:{kind:'coffee',x:4.49,z:2.65,yaw:Math.PI,label:'Coffee break'},
  reading:{kind:'reading',x:3.90,z:-3.88,yaw:0,label:'Reading'},
  lounge:{kind:'lounge',x:4.42,z:4.81,yaw:Math.PI,label:'Relaxing'}
