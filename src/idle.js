@@ -17,3 +17,20 @@ export function planIdle(agents,epoch=0){
  ordered.forEach((id,i)=>result[id]={...solo[(i+epoch)%solo.length]});
  return result;
 }
+
+// Desk-first visual schedule, independent of verified status.
+// At any time at most two idle/completed agents take a short decorative break.
+export const DESK_CYCLE_SECONDS=100;
+export const DESK_PERIOD_SECONDS=78;
+export function planDeskFirst(agents,elapsed=0){
+ const clock=Math.max(0,elapsed),epoch=Math.floor(clock/DESK_CYCLE_SECONDS);
+ if(clock%DESK_CYCLE_SECONDS<DESK_PERIOD_SECONDS)return {};
+ const idle=agents.filter(a=>a.status==='idle'||a.status==='completed');
+ if(!idle.length)return {};
+ const offset=(epoch*2)%idle.length;
+ const group=idle.slice(offset).concat(idle.slice(0,offset)).slice(0,2);
+ // Rotate between social chats and individual environment activities.
+ if(group.length===2&&epoch%2===0){return {[group[0].id]:IDLE_ACTIVITIES.chatLeft,[group[1].id]:IDLE_ACTIVITIES.chatRight}}
+ const solo=[IDLE_ACTIVITIES.coffee,IDLE_ACTIVITIES.reading,IDLE_ACTIVITIES.lounge];
+ return Object.fromEntries(group.map((a,i)=>[a.id,{...solo[(epoch+i)%solo.length]}]));
+}
