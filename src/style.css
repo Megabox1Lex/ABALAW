@@ -75,3 +75,65 @@ aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-track{background:#17
 .atlas-visit{font-size:12px;width:100%;margin-top:8px;background:#294940;border-color:#ad9765;color:#f6e4ba}
 
 .stage[data-light=off]{background:radial-gradient(ellipse at 50% 50%,#334659,#111b29)}.stage[data-light=off] .hint{color:#c0d0dc}
+
+/* Compact, aligned office shortcuts on narrow touch screens. */
+@media (max-width:680px) {
+  .stage[data-area="office"] {
+    --shortcut-width: min(280px, calc(100% - 16px));
+    --shortcut-col: calc((var(--shortcut-width) - 8px) / 3);
+    --shortcut-height: 26px;
+  }
+  .stage[data-area="office"] :is(.view-toggle,.level-toggle,.companion-toggle,.extension-controls > button,.samurai-toggle) {
+    height: var(--shortcut-height);
+    min-width: 0;
+    padding: 3px 4px;
+    font-size: 9px;
+    line-height: 1.15;
+    font-weight: 700;
+    white-space: nowrap;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px #102b2930;
+  }
+  .stage[data-area="office"] .view-toggle {
+    left: 8px;
+    top: 8px;
+    width: var(--shortcut-col);
+  }
+  .stage[data-area="office"] .level-toggle {
+    left: 8px;
+    top: 38px;
+    width: var(--shortcut-col);
+  }
+  .stage[data-area="office"] .companion-toggle {
+    left: calc(12px + var(--shortcut-col));
+    top: 38px;
+    width: var(--shortcut-col);
+  }
+  .stage[data-area="office"] .samurai-controls {
+    left: calc(16px + 2 * var(--shortcut-col));
+    top: 38px;
+    width: var(--shortcut-col);
+    max-width: none;
+  }
+  .stage[data-area="office"] .samurai-toggle {
+    width: 100%;
+  }
+  .stage[data-area="office"] .samurai-panel {
+    position: absolute;
+    top: 60px;
+    right: 0;
+    width: 156px;
+  }
+  .stage[data-area="office"] .extension-controls {
+    left: 8px;
+    top: 68px;
+    width: var(--shortcut-width);
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 4px;
+  }
+  .stage[data-area="office"] .armor-toggle {
+    left: 8px;
+    top: 98px;
+  }
+}
