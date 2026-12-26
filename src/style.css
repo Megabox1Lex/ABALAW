@@ -73,3 +73,5 @@ aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-track{background:#17
 .fallback .floorplan button{color:#f5eedc}.fallback .floorplan button small{color:#c7d5c6}
 
 .atlas-visit{font-size:12px;width:100%;margin-top:8px;background:#294940;border-color:#ad9765;color:#f6e4ba}
+
+.stage[data-light=off]{background:radial-gradient(ellipse at 50% 50%,#334659,#111b29)}.stage[data-light=off] .hint{color:#c0d0dc}

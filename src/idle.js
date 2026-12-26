@@ -36,3 +36,19 @@ export function planDeskFirst(agents,elapsed=0){
  const solo=[IDLE_ACTIVITIES.coffee,IDLE_ACTIVITIES.reading,IDLE_ACTIVITIES.lounge,IDLE_ACTIVITIES.game];
  return Object.fromEntries(group.map((a,i)=>[a.id,{...solo[(epoch+i)%solo.length]}]));
 }
+
+// Decorative motion is deliberately separate from telemetry. Unknown avatars can take
+// a generic stroll; their verified status remains Unknown and they do not act out work.
+export const ROAM_CYCLE_SECONDS=70;
+export const ROAM_DESK_SECONDS=45;
+export function canRoam(agent){return !agent.companion&&['idle','completed','unknown'].includes(agent.status)}
+export function planOccasionalRoam(agents,elapsed=0){
+ const clock=Math.max(0,elapsed),epoch=Math.floor(clock/ROAM_CYCLE_SECONDS);
+ if(clock%ROAM_CYCLE_SECONDS<ROAM_DESK_SECONDS)return {};
+ const candidates=agents.filter(canRoam);if(!candidates.length)return {};
+ const offset=(epoch*2)%candidates.length;
+ const selected=candidates.slice(offset).concat(candidates.slice(0,offset)).slice(0,2);
+ const spots=[{kind:'roam',x:-1.05,z:2.15,yaw:Math.PI/2,label:'Strolling · simulated'},{kind:'roam',x:1.85,z:1.70,yaw:0,label:'Strolling · simulated'},{kind:'roam',x:.4,z:7.1,yaw:Math.PI/2,label:'Strolling · simulated'}];
+ const leisure=[IDLE_ACTIVITIES.coffee,IDLE_ACTIVITIES.reading,IDLE_ACTIVITIES.lounge,IDLE_ACTIVITIES.game];
+ return Object.fromEntries(selected.map((a,i)=>[a.id,a.deskOnly?{kind:'roam',x:21.64,z:-2.40,yaw:0,label:'Stretching · simulated'}:a.status==='unknown'?spots[(epoch+i)%spots.length]:leisure[(epoch+i)%leisure.length]]));
+}

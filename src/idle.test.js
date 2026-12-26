@@ -20,3 +20,14 @@ test('working, pending and unknown agents are never marked for breaks and verifi
 });
 
 test('verified idle agents rotate into the lounge game and TV without changing status',()=>{const a=[{id:'c',status:'completed'}];const activities=Array.from({length:8},(_,n)=>planDeskFirst(a,n*DESK_CYCLE_SECONDS+DESK_PERIOD_SECONDS).c.kind);assert.ok(activities.includes('game'));assert.ok(activities.includes('lounge'));assert.equal(a[0].status,'completed')});
+import {planOccasionalRoam,canRoam,ROAM_CYCLE_SECONDS,ROAM_DESK_SECONDS} from './idle.js';
+import {blocked,route} from './navigation.js';
+import {ATLAS_ENTRY} from './basement.js';
+test('occasional simulated strolling leaves statuses untouched and verified active agents seated',()=>{
+ const a=[{id:'lex',status:'working'},{id:'iris',status:'unknown'},{id:'atlas',status:'unknown',deskOnly:true},{id:'justus',status:'unknown',companion:true}];
+ assert.deepEqual(planOccasionalRoam(a,0),{});
+ const r=planOccasionalRoam(a,ROAM_DESK_SECONDS);
+ assert.deepEqual(Object.keys(r).sort(),['atlas','iris']);assert.equal(r.iris.kind,'roam');assert.equal(a[1].status,'unknown');assert.ok(!canRoam(a[0]));assert.ok(!canRoam(a[3]));assert.deepEqual(planOccasionalRoam(a,ROAM_CYCLE_SECONDS),{});
+ for(let i=0;i<4;i++)for(const x of Object.values(planOccasionalRoam(a,ROAM_CYCLE_SECONDS*i+ROAM_DESK_SECONDS)))assert.ok(!blocked(x.x,x.z));
+ assert.ok(route(ATLAS_ENTRY,[r.atlas.x,r.atlas.z]).length);
+});

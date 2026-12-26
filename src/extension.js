@@ -90,7 +90,7 @@ export function buildExtension(p,api){
  finishedBox(gallery,0,2.11,.025,2.64,1.56,.10,'#47362c','walnut',.035);
  const portrait=flatPicture(gallery,worldPortrait(),0,2.11,.087,2.48,1.40,0);portrait.mesh.name='World portrait';
  // Floor lamps and small illuminated accents.
- for(const x of [2.16,6.35]){cyl(base,x,.075,10.8,.21,.21,.07,'#ac915c');cyl(base,x,.83,10.8,.035,.035,1.53,'#bfa56d');const shade=cyl(base,x,1.66,10.8,.20,.31,.33,'#e6d3b0',32);shade.material=new THREE.MeshStandardMaterial({color:'#f2dfb9',emissive:'#ffcb84',emissiveIntensity:.35,roughness:.72})}
+ for(const x of [2.16,6.35]){cyl(base,x,.075,10.8,.21,.21,.07,'#ac915c');cyl(base,x,.83,10.8,.035,.035,1.53,'#bfa56d');const shade=cyl(base,x,1.66,10.8,.20,.31,.33,'#e6d3b0',32);shade.material=new THREE.MeshStandardMaterial({color:'#f2dfb9',emissive:'#ffcb84',emissiveIntensity:.35,roughness:.72});shade.userData.roomFixture=true}
  // Bathroom: stone vanity, twin-bowl sink, backlit mirror and elegant plumbing.
  finishedBox(base,-5.59,.48,6.17,1.77,.91,.74,'#6a4b33','walnut',.04);
  finishedBox(base,-5.59,.96,6.17,1.85,.105,.81,'#e5dfd0','stone',.04);
@@ -186,13 +186,13 @@ export function buildExtension(p,api){
  const paintingTexture=new THREE.TextureLoader().load(LAST_SUPPER_IMAGE);paintingTexture.colorSpace=THREE.SRGBColorSpace;paintingTexture.anisotropy=4;
  const painting=new THREE.Mesh(new THREE.PlaneGeometry(artW,artH),new THREE.MeshBasicMaterial({map:paintingTexture,toneMapped:false}));painting.position.set(0,2.05,.248);painting.name='Leonardo da Vinci — The Last Supper';artWall.add(painting);
  sign(artWall,'THE LAST SUPPER  •  LEONARDO DA VINCI',0,1.02,.205,2.6,.21);
- const lightBar=box(artWall,0,3.12,.30,2.7,.055,.14,'#b79b62');lightBar.material=new THREE.MeshStandardMaterial({color:'#e8d4a8',emissive:'#f7cf80',emissiveIntensity:.44,metalness:.55,roughness:.30});
+ const lightBar=box(artWall,0,3.12,.30,2.7,.055,.14,'#b79b62');lightBar.material=new THREE.MeshStandardMaterial({color:'#e8d4a8',emissive:'#f7cf80',emissiveIntensity:.44,metalness:.55,roughness:.30});lightBar.userData.roomFixture=true;
  // Panoramic mountains as cutaway glazing: visible in overview on the rearward side,
  // and around the front and opposite side during first-person exploration.
  const panorama=[];panorama.push(panoramicWindow(base,-6.94,mid,galleryDepth-.12,Math.PI/2,skyTexture));
 
  // First-person cutaway ceiling, restrained warm recessed strips.
  const shell=group(base);shell.visible=false;panorama.push(panoramicWindow(shell,0,EXT_FRONT+.025,13.85,Math.PI,skyTexture));panorama.push(panoramicWindow(shell,6.96,mid,galleryDepth-.15,-Math.PI/2,skyTexture));const ceiling=box(shell,0,3.58,(front+back)/2,14.04,.12,d,'#d9d7ce');ceiling.castShadow=false;
- for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1,13.2,15.6]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false}
+ for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1,13.2,15.6]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false;m.userData.roomFixture=true}
  return {drawMedia:media.draw,animateGlobe,pick:media.pick,panorama,setShell:v=>shell.visible=v};
 }
