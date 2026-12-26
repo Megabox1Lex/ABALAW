@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {finishedBox,finishedCylinder,batchBoxes,flutedPanels,finish} from './procedural.js';
-import {EXT_FRONT,BATH_FRONT} from './extension-layout.js';
+import {EXT_FRONT,BATH_FRONT,DINING_CENTER,DINING_CHAIRS} from './extension-layout.js';
+import {LAST_SUPPER_IMAGE,LAST_SUPPER_ASPECT} from './last-supper.js';
 
 function flatPicture(parent,canvas,x,y,z,w,h,ry=0,emission=false){
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
@@ -138,11 +139,52 @@ export function buildExtension(p,api){
   for(const z of [12.35,15.40])finishedBox(base,x,.65,z,.84,.42,.13,'#56473d','leather',.045);
   for(const z of [12.48,15.26])box(base,x,.12,z,.55,.12,.11,'#b39b67');
  }
+ // A crafted twelve-seat dining table with sculpted walnut legs, gold inlay and ivory upholstery.
+ const dining=group(base,DINING_CENTER[0],0,DINING_CENTER[1]);dining.name='Long executive dining table';
+ finishedBox(dining,0,.81,0,5.92,.14,1.32,'#674633','walnut',.065);
+ finishedBox(dining,0,.730,0,5.74,.026,1.21,'#ac915c','metal',.018);
+ finishedBox(dining,0,.63,0,5.45,.14,1.08,'#493228','walnut',.025);
+ for(const x of [-2.18,0,2.18]){
+  for(const z of [-.42,.42]){finishedBox(dining,x,.31,z,.15,.58,.15,'#553e31','walnut',.025);finishedBox(dining,x,.09,z,.17,.12,.17,'#b49b67','metal',.014);}
+  finishedBox(dining,x,.20,0,.15,.085,.88,'#503b30','walnut',.014);
+ }
+ // Inlaid narrow runner, three low decorative vessels and a restrained arrangement.
+ finishedBox(dining,0,.892,0,5.33,.016,.28,'#d4c3a2','fabric',.007);
+ for(const x of [-1.77,1.77]){
+  cyl(dining,x,.918,0,.09,.14,.045,'#b69b60',24);
+  cyl(dining,x,1.015,0,.039,.026,.18,'#b5a076',18);
+  const candle=cyl(dining,x,1.14,0,.041,.041,.13,'#f4e9d0',20);
+ }
+ finishedBox(dining,0,.918,0,.65,.055,.23,'#c5ae7a','metal',.028);
+ for(const [x,z,r] of [[-.19,.035,.07],[0,-.055,.085],[.19,.035,.07]]){const vase=cyl(dining,x,1.03,z,r*.63,r,.21,'#dcd0b4',24);vase.material=new THREE.MeshStandardMaterial({color:'#b0c6bd',metalness:.22,roughness:.24});
+  for(let j=0;j<3;j++){const stem=box(dining,x+(j-1)*.012,1.19,z,.009,.17+j*.02,.009,'#456e55');stem.rotation.z=(j-1)*.3;sphere(dining,x+(j-1)*.054,1.27+j*.024,z,.034,'#d8c198');}
+ }
+ for(const c of DINING_CHAIRS){
+  const chair=group(base,c.x,0,c.z);chair.rotation.y=c.yaw;chair.name='Ivory upholstered dining chair';
+  finishedBox(chair,0,.44,0,.66,.17,.62,'#5a3f31','walnut',.035);
+  finishedBox(chair,0,.535,-.015,.61,.14,.57,'#e2d2b3','leather',.055);
+  finishedBox(chair,0,.91,.25,.65,.70,.13,'#523a2c','walnut',.052);
+  finishedBox(chair,0,.94,.183,.54,.59,.12,'#c8b59b','leather',.052);
+  finishedBox(chair,0,1.242,.24,.57,.075,.13,'#b59a63','metal',.025);
+  for(const x of [-.245,.245])for(const z of [-.23,.23]){finishedBox(chair,x,.22,z,.075,.42,.075,'#654b38','walnut',.018);box(chair,x,.05,z,.079,.065,.079,'#b29761')}
+  for(const x of [-.21,.21])sphere(chair,x,.98,.110,.020,'#b59a63');
+ }
+ // Last Supper reproduction: a freestanding walnut gallery wall, gilded frame and brass plaque.
+ const artWall=group(base,-4.84,0,BATH_FRONT+.073);artWall.name='The Last Supper artwork';
+ finishedBox(artWall,0,1.75,-.02,3.76,3.45,.14,'#44392e','walnut',.034);
+ flutedPanels(artWall,0,1.72,.058,3.68,3.34,24,'#6d5541');
+ const artW=3.21,artH=artW/LAST_SUPPER_ASPECT;
+ finishedBox(artWall,0,2.05,.12,artW+.21,artH+.22,.14,'#48372a','walnut',.028);
+ for(const x of [-(artW+.10)/2,(artW+.10)/2])finishedBox(artWall,x,2.05,.205,.072,artH+.15,.065,'#c0a164','metal',.013);
+ for(const y of [2.05-(artH+.10)/2,2.05+(artH+.10)/2])finishedBox(artWall,0,y,.205,artW+.15,.072,.065,'#c0a164','metal',.013);
+ const paintingTexture=new THREE.TextureLoader().load(LAST_SUPPER_IMAGE);paintingTexture.colorSpace=THREE.SRGBColorSpace;paintingTexture.anisotropy=4;
+ const painting=new THREE.Mesh(new THREE.PlaneGeometry(artW,artH),new THREE.MeshBasicMaterial({map:paintingTexture,toneMapped:false}));painting.position.set(0,2.05,.248);painting.name='Leonardo da Vinci — The Last Supper';artWall.add(painting);
+ sign(artWall,'THE LAST SUPPER  •  LEONARDO DA VINCI',0,1.02,.205,2.6,.21);
+ const lightBar=box(artWall,0,3.12,.30,2.7,.055,.14,'#b79b62');lightBar.material=new THREE.MeshStandardMaterial({color:'#e8d4a8',emissive:'#f7cf80',emissiveIntensity:.44,metalness:.55,roughness:.30});
  // Panoramic mountains as cutaway glazing: visible in overview on the rearward side,
  // and around the front and opposite side during first-person exploration.
  const panorama=[];panorama.push(panoramicWindow(base,-6.94,mid,galleryDepth-.12,Math.PI/2,skyTexture));
- // Gallery identity plaque on the bathroom exterior wall, rather than a floating label.
- const badge=sign(base,'EXECUTIVE GALLERY',-4.86,.31,BATH_FRONT+.065,2.6,.28,0);badge.material.side=THREE.FrontSide;
+
  // First-person cutaway ceiling, restrained warm recessed strips.
  const shell=group(base);shell.visible=false;panorama.push(panoramicWindow(shell,0,EXT_FRONT+.025,13.85,Math.PI,skyTexture));panorama.push(panoramicWindow(shell,6.96,mid,galleryDepth-.15,-Math.PI/2,skyTexture));const ceiling=box(shell,0,3.58,(front+back)/2,14.04,.12,d,'#d9d7ce');ceiling.castShadow=false;
  for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1,13.2,15.6]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false}

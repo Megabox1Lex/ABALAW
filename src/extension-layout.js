@@ -1,7 +1,9 @@
 // Office-only expansion, coordinates in the existing virtual world.
 export const BATH_FRONT=11.53;
 export const EXT_FRONT=16.63;
-export const GALLERY_ENTRY=[.35,13.65];
+export const GALLERY_ENTRY=[.35,11.95];
+export const DINING_CENTER=[0,14.0];
+export const DINING_CHAIRS=[...[-2.32,-1.16,0,1.16,2.32].flatMap(x=>[{x,z:12.91,yaw:Math.PI},{x,z:15.09,yaw:0}]),{x:-3.46,z:14,yaw:-Math.PI/2},{x:3.46,z:14,yaw:Math.PI/2}];
 export const LOUNGE_ENTRY=[.4,7.1];
 export const BATH_ENTRY=[-3.75,7.65];
 export const WATCH_SEAT={x:3.25,z:9.4,yaw:0};
@@ -16,5 +18,8 @@ export const extensionFurniture=[
  {x1:-6.70,x2:-6.36,z1:9.68,z2:11.24}, // shower wall fittings
  {x1:-4.09,x2:-3.03,z1:9.40,z2:11.45}, // freestanding bathtub and filler
  {x1:-6.36,x2:-5.43,z1:12.26,z2:15.48}, // left gallery window bench
- {x1:5.41,x2:6.44,z1:12.26,z2:15.48} // right gallery window bench
+ {x1:5.41,x2:6.44,z1:12.26,z2:15.48}, // right gallery window bench
+ {x1:-2.96,x2:2.96,z1:13.34,z2:14.66}, // long dining table
+ {x1:-6.73,x2:-2.95,z1:11.53,z2:11.86}, // framed artwork wall
+ ...DINING_CHAIRS.map(c=>({x1:c.x-.38,x2:c.x+.38,z1:c.z-.40,z2:c.z+.40}))
 ];

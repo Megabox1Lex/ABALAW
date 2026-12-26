@@ -58,7 +58,7 @@ test('bathtub has collision without blocking bathroom or shower access',()=>{
 test('enlarged executive gallery creates connected walkable floor, with privacy and perimeter collision',()=>{
  assert.ok(EXT_FRONT-BATH_FRONT>5);valid(OFFICE_ENTRY,GALLERY_ENTRY);valid(GALLERY_ENTRY,OFFICE_ENTRY);
  valid(LOUNGE_ENTRY,GALLERY_ENTRY);valid(GALLERY_ENTRY,LOUNGE_ENTRY);
- for(const x of [-4.75,0,4.75]){valid(GALLERY_ENTRY,[x,14]);assert.ok(blocked(x,EXT_FRONT))}
+ for(const x of [-4.75,4.75]){valid(GALLERY_ENTRY,[x,14]);assert.ok(blocked(x,EXT_FRONT))}
  assert.ok(blocked(-5.9,14));assert.ok(blocked(5.9,14));
  assert.ok(blocked(-4.9,BATH_FRONT));assert.ok(!blocked(.35,BATH_FRONT));
 });
@@ -70,4 +70,12 @@ test('expanded command center and Atlas newsroom are connected without crossing 
  assert.ok(blocked(...ATLAS_SEAT));assert.ok(blocked(RANGE_OFFSET+10.1,-4.1));
  assert.ok(blocked(RANGE_OFFSET+RANGE_RIGHT,0));assert.ok(!blocked(RANGE_OFFSET+8.0,2.2));
  assert.ok(doors.some(d=>d.id==='newsroom'));
+});
+
+import {DINING_CENTER,DINING_CHAIRS} from './extension-layout.js';
+test('gallery dining furniture has collision with continuous circulation on both sides',()=>{
+ assert.ok(blocked(...DINING_CENTER));assert.equal(DINING_CHAIRS.length,12);
+ for(const c of DINING_CHAIRS)assert.ok(blocked(c.x,c.z));
+ valid(GALLERY_ENTRY,[-4.55,14]);valid(GALLERY_ENTRY,[4.55,14]);
+ valid([-4.55,14],[0,16.05]);valid([0,16.05],[4.55,14]);
 });

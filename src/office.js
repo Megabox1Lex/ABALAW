@@ -227,7 +227,7 @@ function buildRoom(p){
  const clock=digitalClock(p);executiveCarpet(p);waitingArea(p);coffee(p);reception(p);commonArea(p);
  const extension=buildExtension(p,{box,cyl,sphere,group,sign,marbleTexture,lamp,panoramicWindow,skyTexture:textures.day});panes.push(...extension.panorama);const result=boardroom(p);result.lex=lexDesk(p);result.keith=partnerDesk(p);result.clock=clock;result.setDoor=glassRooms(p,viewShell);result.setViewShell=v=>{viewShell.visible=v;extension.setShell(v)};result.media=extension;
  // Baked contact occlusion below large furniture and a subtle moving contact shadow per avatar.
- for(const [x,z,w,d] of [[0,-3.85,2.95,1.25],[-4,-1.05,1.9,5.1],[4.35,-1.8,2.3,1.1],[-4.78,2.85,2,.95],[.35,3.55,1.5,1.5],[4.33,10.03,3.3,1.2],[4.29,8.21,2.8,1.05],[-5.59,6.17,1.9,.95],[-3.56,10.35,1.12,2.0],[-5.93,13.87,1.05,3.4],[5.93,13.87,1.05,3.4]])contactShadow(p,w,d,x,z,.29);
+ for(const [x,z,w,d] of [[0,-3.85,2.95,1.25],[-4,-1.05,1.9,5.1],[4.35,-1.8,2.3,1.1],[-4.78,2.85,2,.95],[.35,3.55,1.5,1.5],[4.33,10.03,3.3,1.2],[4.29,8.21,2.8,1.05],[-5.59,6.17,1.9,.95],[-3.56,10.35,1.12,2.0],[-5.93,13.87,1.05,3.4],[5.93,13.87,1.05,3.4],[0,14.0,6.0,1.4]])contactShadow(p,w,d,x,z,.29);
 result.setSky=mode=>{for(const pane of panes){pane.material.map=textures[mode]||textures.day;pane.material.needsUpdate=true}};return result;
 }
 function createChessSet(p,x,y,z){
