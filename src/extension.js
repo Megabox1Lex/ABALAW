@@ -106,6 +106,23 @@ export function buildExtension(p,api){
  box(base,-5.59,.116,10.8,.36,.01,.095,'#7d8179');for(let i=0;i<6;i++)box(base,-5.74+i*.055,.123,10.8,.012,.006,.08,'#c3c3ad');
  cyl(base,-6.53,1.72,10.45,.028,.028,1.65,'#c4ad7a');box(base,-6.28,2.52,10.45,.52,.055,.055,'#c7b17d');cyl(base,-6.0,2.49,10.45,.20,.20,.057,'#c1a974',28);cyl(base,-6.46,1.1,10.45,.085,.085,.055,'#b7a273',18).rotation.z=Math.PI/2;
  box(base,-4.56,1.44,10.92,.045,.045,.63,'#b7a273');finishedBox(base,-4.49,1.27,10.92,.11,.34,.44,'#ece3d3','carpet',.022);
+ // Freestanding oval soaking tub in the alcove beside the shower.
+ const tub=group(base,-3.56,0,10.35);tub.name='Freestanding porcelain bathtub';
+ const porcelain=new THREE.MeshPhysicalMaterial({color:'#f5f2e9',roughness:.18,metalness:0,clearcoat:.75,clearcoatRoughness:.14,envMapIntensity:.8});
+ // A continuous revolved shell forms a polished lip, sloped bowl and a solid base.
+ const profile=[[0,.085],[.48,.085],[.64,.105],[.76,.145],[.84,.24],[.92,.40],[.98,.59],[1,.68],[.99,.72],[.96,.74],[.90,.74],[.875,.71],[.86,.65],[.80,.48],[.71,.31],[.59,.235],[.42,.215],[0,.215]].map(([r,y])=>new THREE.Vector2(r,y));
+ const basin=new THREE.Mesh(new THREE.LatheGeometry(profile,64),porcelain);
+ basin.scale.set(.53,1,.95);basin.castShadow=true;basin.receiveShadow=true;tub.add(basin);
+ // Brushed brass drain, overflow and a sculpted floor-mounted filler.
+ const brassMat=new THREE.MeshStandardMaterial({color:'#bc9c62',metalness:.82,roughness:.27});
+ const drain=new THREE.Mesh(new THREE.CylinderGeometry(.043,.043,.014,24),brassMat);drain.position.set(0,.225,.19);tub.add(drain);
+ const overflow=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.014,24),brassMat);overflow.rotation.x=Math.PI/2;overflow.position.set(0,.56,.835);tub.add(overflow);
+ const filler=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,.08,1.02),new THREE.Vector3(0,.77,1.02),new THREE.Vector3(0,.96,1.00),new THREE.Vector3(0,1.02,.82),new THREE.Vector3(0,.94,.62)]),30,.031,12,false),brassMat);
+ filler.castShadow=true;tub.add(filler);cyl(tub,0,.065,1.02,.075,.075,.055,'#b99c62',24);
+ cyl(tub,.15,.38,1.02,.04,.04,.10,'#b99c62',16).rotation.z=Math.PI/2;
+ // Folded towels on a narrow teak bath caddy, leaving the open bowl visible.
+ finishedBox(tub,0,.752,-.37,.98,.044,.24,'#9b7250','walnut',.018);
+ finishedBox(tub,-.18,.81,-.37,.36,.073,.21,'#e7ddc9','carpet',.026);
  // First-person cutaway ceiling, restrained warm recessed strips.
  const shell=group(base);shell.visible=false;const ceiling=box(shell,0,3.58,(front+back)/2,14.04,.12,d,'#d9d7ce');ceiling.castShadow=false;
  for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false}

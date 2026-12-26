@@ -48,3 +48,9 @@ test('new lounge, media seats, bathroom and shower are connected to the office',
  }
  assert.ok(blocked(4.3,8.2));assert.ok(blocked(-2.85,9.3));assert.ok(blocked(-4.28,10.2));
 });
+
+test('bathtub has collision without blocking bathroom or shower access',()=>{
+ assert.ok(blocked(-3.56,10.35));assert.ok(blocked(-3.56,11.37));
+ valid(BATH_ENTRY,[-3.56,8.95]);valid([-3.56,8.95],BATH_ENTRY);
+ valid(BATH_ENTRY,[-5.48,10.4]);valid([-5.48,10.4],BATH_ENTRY);
+});

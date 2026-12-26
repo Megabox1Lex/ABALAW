@@ -11,5 +11,6 @@ export const extensionFurniture=[
  {x1:1.1,x2:1.92,z1:9.75,z2:10.59}, // armchair
  {x1:-6.48,x2:-4.70,z1:5.80,z2:6.62}, // vanity
  {x1:-6.48,x2:-5.55,z1:7.68,z2:8.53}, // toilet
- {x1:-6.70,x2:-6.36,z1:9.68,z2:11.24} // shower wall fittings
+ {x1:-6.70,x2:-6.36,z1:9.68,z2:11.24}, // shower wall fittings
+ {x1:-4.09,x2:-3.03,z1:9.40,z2:11.45} // freestanding bathtub and filler
 ];
