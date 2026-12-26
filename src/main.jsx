@@ -14,6 +14,7 @@ function Stamp({value}){return value?new Intl.DateTimeFormat('en-PH',{timeZone:'
 const EQUIPMENT={handgun:'Handgun',rifle:'Rifle',heavy:'Heavy rifle',precision:'Precision rifle',sword:'Sword',blade:'Energy blade'};
 function Office(){
  const [rows,setRows]=useState([]),[connection,setConnection]=useState('Connecting…'),[selected,setSelected]=useState('lex'),[lighting,setLighting]=useState('auto'),[panel,setPanel]=useState(true),[firstPerson,setFirstPerson]=useState(false),[area,setArea]=useState('office'),[armor,setArmor]=useState(false),[costumePulse,setCostumePulse]=useState(false),[webgl,setWebgl]=useState(true),[tick,setTick]=useState(Date.now()),[motion,setMotion]=useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const [mediaMode,setMediaMode]=useState('auto');
  const [arcadeTab,setArcadeTab]=useState('range'),[match,setMatch]=useState(newMatch),[token,setToken]=useState(0),[bow,setBow]=useState(false),[shotStyle,setShotStyle]=useState('handgun'),[arcadeOpen,setArcadeOpen]=useState(true),[gear,setGear]=useState('handgun'),[fireMode,setFireMode]=useState('single'),[practice,setPractice]=useState(false),[shotOutcome,setShotOutcome]=useState(null),[pulseMode,setPulseMode]=useState('single'),[followJustus,setFollowJustus]=useState(false);
  const matchRef=useRef(match);matchRef.current=match;
  const chessGame=useRef(null),chessSelected=useRef(null),promotionRef=useRef('q');
@@ -60,6 +61,8 @@ function Office(){
  <button className="view-toggle" disabled={!webgl} aria-pressed={firstPerson} onClick={()=>setFirstPerson(v=>!v)}>{firstPerson?'▣ Overview':'◉ First person'}</button>
  <button className="level-toggle" disabled={!webgl} onClick={()=>area==='office'?scene.current?.goToRange():scene.current?.goToOffice()}>{area==='office'?'→ Walk to range':'← Walk to office'}</button>
  <button className="companion-toggle" title="Toggle Justus between reception and following you" disabled={!webgl} aria-pressed={followJustus} onClick={()=>setFollowJustus(v=>!v)}>{followJustus?'Justus: Follow':'Justus: Reception'}</button>
+ <div className="extension-controls"><button disabled={!webgl} onClick={()=>scene.current?.goToLounge()}>Lounge</button><button disabled={!webgl} onClick={()=>scene.current?.goToBathroom()}>Bathroom</button><button disabled={!webgl} onClick={()=>setMediaMode(scene.current?.toggleMedia()||'auto')} title="Switch lounge TV between scenic channel and game demo">{mediaMode==='game'?'TV channel':'TV / Game'}</button></div>
+
  {area==='range'&&<div className="level-caption">ARMORY <span>Arcade · interactive virtual exhibits</span></div>}
 
  {(area==='range'||armor)&&<button className="armor-toggle" disabled={!webgl} aria-pressed={armor} onClick={()=>setArmor(v=>!v)}>{armor?'Remove tactical suit':'Wear tactical suit'}</button>}

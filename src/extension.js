@@ -1,0 +1,113 @@
+import * as THREE from 'three';
+import {finishedBox,finishedCylinder,batchBoxes,flutedPanels,finish} from './procedural.js';
+import {EXT_FRONT} from './extension-layout.js';
+
+function flatPicture(parent,canvas,x,y,z,w,h,ry=0,emission=false){
+ const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),emission?new THREE.MeshStandardMaterial({map,emissiveMap:map,emissive:'#68c5ff',emissiveIntensity:.35,roughness:.7}):new THREE.MeshBasicMaterial({map}));
+ m.position.set(x,y,z);m.rotation.y=ry;parent.add(m);return {mesh:m,map};
+}
+function worldPortrait(){
+ const c=document.createElement('canvas');c.width=1100;c.height=580;const g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,1100,580);bg.addColorStop(0,'#172e32');bg.addColorStop(1,'#224d4b');g.fillStyle=bg;g.fillRect(0,0,1100,580);
+ g.strokeStyle='rgba(217,186,115,.22)';g.lineWidth=1;for(let x=65;x<1100;x+=65){g.beginPath();g.moveTo(x,62);g.lineTo(x,508);g.stroke()}for(let y=76;y<500;y+=58){g.beginPath();g.moveTo(38,y);g.lineTo(1060,y);g.stroke()}
+ // Stylized continental silhouettes, rendered as original geometric map artwork.
+ const shapes=[
+ [[.05,.24],[.11,.15],[.20,.12],[.23,.19],[.30,.19],[.31,.27],[.26,.32],[.23,.43],[.18,.41],[.15,.34],[.10,.33],[.07,.27]],
+ [[.23,.40],[.30,.42],[.35,.50],[.33,.61],[.29,.73],[.25,.84],[.22,.74],[.23,.63],[.20,.52]],
+ [[.31,.09],[.38,.08],[.40,.14],[.35,.21],[.32,.19]],
+ [[.43,.27],[.46,.16],[.54,.12],[.55,.20],[.59,.22],[.58,.31],[.52,.34],[.50,.39],[.45,.35],[.42,.30]],
+ [[.47,.37],[.58,.36],[.63,.44],[.58,.61],[.53,.70],[.48,.57],[.44,.47]],
+ [[.56,.22],[.63,.16],[.67,.10],[.81,.13],[.87,.19],[.92,.17],[.95,.26],[.88,.32],[.82,.31],[.77,.43],[.72,.37],[.69,.50],[.64,.45],[.63,.36],[.56,.35]],
+ [[.73,.48],[.78,.47],[.82,.53],[.88,.55],[.86,.59],[.78,.58]],
+ [[.77,.68],[.83,.62],[.91,.65],[.94,.75],[.89,.82],[.80,.81]],
+ [[.94,.80],[.97,.86],[.95,.91]],[[.59,.69],[.62,.65],[.61,.77]]
+ ];
+ const gold=g.createLinearGradient(0,0,1100,580);gold.addColorStop(0,'#c3a16a');gold.addColorStop(.55,'#eed3a0');gold.addColorStop(1,'#9f7744');g.fillStyle=gold;
+ for(const shape of shapes){g.beginPath();shape.forEach(([x,y],i)=>i?g.lineTo(38+x*1024,65+y*440):g.moveTo(38+x*1024,65+y*440));g.closePath();g.fill()}
+ g.strokeStyle='#c5a769';g.lineWidth=4;g.strokeRect(18,18,1064,544);g.font='32px Georgia';g.fillStyle='#ead7ad';g.textAlign='center';g.fillText('THE WORLD',550,55);g.font='15px sans-serif';g.fillText('PERSPECTIVE  •  CURIOSITY  •  EXPLORATION',550,554);
+ return c;
+}
+function mediaScreen(parent){
+ const c=document.createElement('canvas');c.width=960;c.height=540;const ctx=c.getContext('2d');const frame=flatPicture(parent,c,4.28,1.97,5.90,2.92,1.64,0,true);let last=-1,channel='tv';
+ function draw(t,gameActive,manualMode){
+  const mode=manualMode||(gameActive?'game':'tv');const tick=Math.floor(t*8);if(last===tick&&channel===mode)return;last=tick;channel=mode;
+  if(mode==='game'){
+   ctx.fillStyle='#122d3b';ctx.fillRect(0,0,960,540);ctx.strokeStyle='#547884';ctx.lineWidth=3;ctx.strokeRect(22,22,916,496);
+   ctx.setLineDash([12,16]);ctx.beginPath();ctx.moveTo(480,24);ctx.lineTo(480,516);ctx.stroke();ctx.setLineDash([]);
+   const bx=480+380*Math.sin(t*1.12),by=270+175*Math.sin(t*1.71);ctx.fillStyle='#b9e9dd';ctx.fillRect(52,Math.max(27,Math.min(400,by-43)),17,90);ctx.fillRect(891,Math.max(27,Math.min(400,270+110*Math.sin(t*1.3)-45)),17,90);
+   ctx.shadowColor='#e5d6a3';ctx.shadowBlur=18;ctx.fillStyle='#f5e1af';ctx.beginPath();ctx.arc(bx,by,12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle='#c9e7e1';ctx.font='26px monospace';ctx.textAlign='center';ctx.fillText('LOUNGE PONG  •  DEMO GAME',480,66);
+  }else{
+   const bg=ctx.createLinearGradient(0,0,0,540);bg.addColorStop(0,'#345b81');bg.addColorStop(.7,'#c8aa83');bg.addColorStop(1,'#7e8f79');ctx.fillStyle=bg;ctx.fillRect(0,0,960,540);ctx.beginPath();ctx.arc(730,130,44,0,2*Math.PI);ctx.fillStyle='#f7d9a0';ctx.fill();
+   for(let layer=0;layer<4;layer++){ctx.beginPath();ctx.moveTo(0,540);for(let x=0;x<=960;x+=8)ctx.lineTo(x,210+layer*65+40*Math.sin(x/(91-layer*10)+layer*2)+18*Math.cos(x/64+layer));ctx.lineTo(960,540);ctx.closePath();ctx.fillStyle=['#8e9f95','#69867a','#486d62','#2c5049'][layer];ctx.fill()}
+   ctx.fillStyle='rgba(12,31,38,.75)';ctx.fillRect(0,448,960,92);ctx.fillStyle='#f1dfbf';ctx.font='32px Georgia';ctx.textAlign='left';ctx.fillText('A moment to breathe',35,489);ctx.font='18px sans-serif';ctx.fillText('TEAM LEX  •  EXECUTIVE LOUNGE',35,519);
+  }frame.map.needsUpdate=true;
+ }
+ draw(0,false,'tv');return {draw,pick:frame.mesh};
+}
+
+export function buildExtension(p,api){
+ const {box,cyl,sphere,group,sign,marbleTexture,lamp}=api;const base=group(p);base.name='Executive lounge and bath';
+ const front=EXT_FRONT,back=5.53,d=front-back;box(base,0,-.30,(front+back)/2,14.2,.55,d+.04,'#32393b');
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(14.04,d),finish('stone','#ffffff').clone());floor.material.map=marbleTexture();floor.rotation.x=-Math.PI/2;floor.position.set(0,.01,(front+back)/2);floor.receiveShadow=true;base.add(floor);
+ // A honed limestone bathroom floor and chic dark lounge carpet.
+ finishedBox(base,-4.9,.025,8.5,3.91,.028,5.83,'#c4b8a1','stone',.010);
+ for(let x=-6.45;x<-3.0;x+=.65)box(base,x,.043,8.5,.010,.006,5.75,'#a49b8b');
+ for(let z=5.95;z<11.45;z+=.65)box(base,-4.9,.043,z,3.86,.006,.010,'#a49b8b');
+ finishedBox(base,4.15,.032,8.88,5.09,.033,4.65,'#2f4849','carpet',.012);
+ for(const z of [6.68,11.08])box(base,4.15,.054,z,4.84,.010,.045,'#b29863');for(const x of [1.75,6.55])box(base,x,.054,8.88,.045,.01,4.39,'#b29863');
+ // Wall-mounted OLED and walnut media cabinet on the inner wall.
+ finishedBox(base,4.28,1.92,5.68,3.38,2.05,.18,'#3b302c','walnut',.045);
+ flutedPanels(base,4.28,1.85,5.80,3.18,1.91,28,'#7a5d47');
+ finishedBox(base,4.28,1.97,5.86,3.07,1.78,.065,'#141c22','metal',.028);
+ finishedBox(base,4.28,.36,5.95,3.28,.66,.49,'#5e3e2c','walnut',.036);
+ for(let i=0;i<3;i++){const x=3.22+i*1.06;finishedBox(base,x,.37,6.204,.99,.5,.026,'#443127','walnut',.011);box(base,x,.49,6.231,.27,.028,.025,'#bba071')}
+ box(base,3.34,.75,6.05,.34,.12,.27,'#222d31');box(base,3.34,.752,6.194,.16,.012,.009,'#8ab6b5');box(base,5.25,.74,6.05,.45,.07,.23,'#293034');
+ const media=mediaScreen(base);
+ // Plush three-seat executive sofa, with separate beveled cushions and stitched piping.
+ finishedBox(base,4.33,.35,10.03,3.03,.36,.91,'#3e3432','leather',.10);
+ finishedBox(base,4.33,.93,10.44,3.00,.93,.25,'#524442','leather',.10);
+ for(let i=0;i<3;i++){const x=3.36+i*.97;finishedBox(base,x,.56,9.83,.89,.20,.78,'#725e54','leather',.088);finishedBox(base,x,1.00,10.30,.90,.67,.18,'#64524a','leather',.08)}
+ for(const x of [2.89,5.77]){finishedBox(base,x,.79,10.04,.19,.47,.87,'#51433e','leather',.09);for(const z of [9.74,10.37])box(base,x,.12,z,.12,.18,.12,'#b09255')}
+ for(const x of [3.18,5.52]){const b=finishedBox(base,x,.98,10.18,.43,.40,.20,'#bfaa80','carpet',.08);b.rotation.z=(x<4?.13:-.13)}
+ // Single wingback reading chair.
+ const a=group(base,1.52,0,10.14);a.rotation.y=-Math.PI/6;finishedBox(a,0,.43,0,.82,.24,.79,'#c2af92','leather',.08);finishedBox(a,0,.93,.29,.79,.78,.18,'#d8c6a8','leather',.075);for(const x of [-.36,.36])finishedBox(a,x,.73,0,.14,.35,.67,'#c4b197','leather',.06);
+ for(const x of [-.28,.28])for(const z of [-.25,.25])box(a,x,.16,z,.065,.3,.065,'#af935e');
+ // Walnut and honed stone cocktail table; two console controllers.
+ finishedBox(base,4.29,.27,8.21,2.65,.32,.65,'#46382f','walnut',.06);finishedBox(base,4.29,.51,8.21,2.75,.13,.79,'#c1b69e','stone',.065);
+ for(const x of [3.74,4.83]){
+  const controller=group(base,x,.62,8.21);finishedBox(controller,0,0,0,.29,.075,.18,'#262c33','leather',.035);
+  for(const off of [-.11,.11])sphere(controller,off,.035,0,.042,'#4e5659');for(const [dx,dz] of [[.07,-.04],[.12,.01],[.02,.01],[.07,.06]])cyl(controller,dx,.046,dz,.013,.013,.012,'#c1a66b',8);
+ }
+ cyl(base,4.29,.61,8.39,.10,.09,.11,'#ebe1cd');box(base,4.29,.605,7.97,.31,.06,.20,'#744d40');
+ // Gold world map in a gallery-grade walnut frame, facing the sofa and front lounge.
+ const gallery=group(base,-2.68,0,9.99);gallery.rotation.y=Math.PI/2;
+ finishedBox(gallery,0,1.78,-.07,2.78,3.44,.14,'#514337','walnut',.024);
+ finishedBox(gallery,0,2.11,.025,2.64,1.56,.10,'#47362c','walnut',.035);
+ const portrait=flatPicture(gallery,worldPortrait(),0,2.11,.087,2.48,1.40,0);portrait.mesh.name='World portrait';
+ // Floor lamps and small illuminated accents.
+ for(const x of [2.16,6.35]){cyl(base,x,.075,10.8,.21,.21,.07,'#ac915c');cyl(base,x,.83,10.8,.035,.035,1.53,'#bfa56d');const shade=cyl(base,x,1.66,10.8,.20,.31,.33,'#e6d3b0',32);shade.material=new THREE.MeshStandardMaterial({color:'#f2dfb9',emissive:'#ffcb84',emissiveIntensity:.35,roughness:.72})}
+ // Bathroom: stone vanity, twin-bowl sink, backlit mirror and elegant plumbing.
+ finishedBox(base,-5.59,.48,6.17,1.77,.91,.74,'#6a4b33','walnut',.04);
+ finishedBox(base,-5.59,.96,6.17,1.85,.105,.81,'#e5dfd0','stone',.04);
+ for(const x of [-6.10,-5.08]){
+  finishedBox(base,x,1.035,6.16,.58,.14,.44,'#f3f1eb','stone',.054);
+  finishedBox(base,x,1.106,6.16,.45,.020,.31,'#8a9696','stone',.009);
+  cyl(base,x,1.18,5.88,.025,.025,.26,'#bda56f');box(base,x,1.30,5.99,.046,.045,.24,'#bda56f');
+ }
+ const mirror=finishedBox(base,-5.59,1.84,5.77,1.8,1.07,.09,'#b7c9cb','metal',.04);mirror.material=new THREE.MeshStandardMaterial({color:'#bac8ca',metalness:.78,roughness:.19,envMapIntensity:.85});
+ for(const x of [-6.55,-4.63]){const b=box(base,x,1.84,5.81,.035,.91,.025,'#f4d9a3');b.material=new THREE.MeshStandardMaterial({color:'#fff0d1',emissive:'#ffd9a3',emissiveIntensity:.65})}
+ // Sculpted white porcelain toilet, modest privacy alcove.
+ finishedBox(base,-6.10,.31,8.20,.44,.59,.56,'#f6f2ec','stone',.12);finishedBox(base,-6.10,.63,8.11,.68,.17,.75,'#f6f2ec','stone',.08);finishedBox(base,-6.10,.72,8.11,.52,.025,.55,'#d2d9d6','stone',.011);finishedBox(base,-6.10,.79,8.48,.62,.8,.32,'#f4f0e9','stone',.045);
+ // Frameless glass shower with wet-room tray, brass controls and overhead rain head.
+ finishedBox(base,-5.59,.062,10.40,2.24,.09,1.99,'#d6cdbb','stone',.024);
+ for(let i=0;i<7;i++)box(base,-5.59,.112,9.49+i*.28,2.14,.005,.008,'#a8aaa1');
+ box(base,-5.59,.116,10.8,.36,.01,.095,'#7d8179');for(let i=0;i<6;i++)box(base,-5.74+i*.055,.123,10.8,.012,.006,.08,'#c3c3ad');
+ cyl(base,-6.53,1.72,10.45,.028,.028,1.65,'#c4ad7a');box(base,-6.28,2.52,10.45,.52,.055,.055,'#c7b17d');cyl(base,-6.0,2.49,10.45,.20,.20,.057,'#c1a974',28);cyl(base,-6.46,1.1,10.45,.085,.085,.055,'#b7a273',18).rotation.z=Math.PI/2;
+ box(base,-4.56,1.44,10.92,.045,.045,.63,'#b7a273');finishedBox(base,-4.49,1.27,10.92,.11,.34,.44,'#ece3d3','carpet',.022);
+ // First-person cutaway ceiling, restrained warm recessed strips.
+ const shell=group(base);shell.visible=false;const ceiling=box(shell,0,3.58,(front+back)/2,14.04,.12,d,'#d9d7ce');ceiling.castShadow=false;
+ for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false}
+ return {drawMedia:media.draw,pick:media.pick,setShell:v=>shell.visible=v};
+}

@@ -1,7 +1,8 @@
+import {EXT_FRONT,extensionFurniture} from './extension-layout.js';
 import {RANGE_OFFSET,RANGE_PORTAL,basementObstacles,FRONT_EDGE} from './basement.js';
 // Shared world geometry: glass partitions and furniture are both collision surfaces.
 export const CEILING=3.50;
-const wall=(x1,z1,x2,z2)=>({x1,z1,x2,z2,h:CEILING});
+const wall=(x1,z1,x2,z2,privacy=false)=>({x1,z1,x2,z2,h:CEILING,privacy});
 export const partitions=[
  wall(-1.68,-5.40,-1.68,-.42), // boardroom / partner shared wall
  wall(-1.68,1.32,-1.68,1.64),
@@ -21,7 +22,19 @@ export const partitions=[
  wall(5.42,2.42,6.85,2.42),
  wall(6.85,2.42,6.85,5.39),
  wall(2.75,5.39,6.85,5.39),
- wall(-6.90,FRONT_EDGE,RANGE_PORTAL.x,FRONT_EDGE),
+ wall(-6.90,FRONT_EDGE,-2.85,FRONT_EDGE,true),
+ wall(-2.85,FRONT_EDGE,-.95,FRONT_EDGE),
+ wall(1.75,FRONT_EDGE,RANGE_PORTAL.x,FRONT_EDGE),
+ // The front extension is limited to the executive half, with a private bathroom.
+ wall(-6.90,FRONT_EDGE,-6.90,EXT_FRONT,true),
+ wall(-6.90,EXT_FRONT,-2.85,EXT_FRONT,true),
+ wall(-2.85,EXT_FRONT,RANGE_PORTAL.x,EXT_FRONT),
+ wall(RANGE_PORTAL.x,FRONT_EDGE,RANGE_PORTAL.x,EXT_FRONT),
+ wall(-2.85,FRONT_EDGE,-2.85,6.80,true),
+ wall(-2.85,8.50,-2.85,EXT_FRONT,true),
+ wall(-6.90,9.35,-6.28,9.35),
+ wall(-4.68,9.35,-4.28,9.35),
+ wall(-4.28,9.35,-4.28,EXT_FRONT),
  wall(RANGE_PORTAL.x,FRONT_EDGE,RANGE_OFFSET+6.90,FRONT_EDGE)
 
 ];
@@ -34,6 +47,9 @@ export const doors=[
  {id:'coffee-front',label:'COFFEE BAR',x:4.64,z:2.42,axis:'x',halfWidth:.78,height:2.42},
  {id:'main',label:'',x:-6.91,z:3.72,axis:'z',halfWidth:.74,height:2.27,exterior:true},
  {id:'range-entry',label:'RANGE WING',x:RANGE_PORTAL.x,z:RANGE_PORTAL.z,axis:'z',halfWidth:RANGE_PORTAL.halfWidth,height:2.42,decorativeMetal:true},
+ {id:'lounge',label:'EXECUTIVE LOUNGE',x:.40,z:FRONT_EDGE,axis:'x',halfWidth:1.35,height:2.42},
+ {id:'bathroom',label:'PRIVATE BATH',x:-2.85,z:7.65,axis:'z',halfWidth:.85,height:2.42,privacy:true},
+ {id:'shower',label:'',x:-5.48,z:9.35,axis:'x',halfWidth:.80,height:2.42},
  {id:'command-room',label:'COMMAND ROOM',x:RANGE_OFFSET+2.14,z:-1.72,axis:'x',halfWidth:.96,height:2.42},
 
 ];
@@ -56,11 +72,11 @@ const sharedWall=[
  {x1:RANGE_PORTAL.x-.10,x2:RANGE_PORTAL.x+.10,z1:RANGE_PORTAL.z+RANGE_PORTAL.halfWidth,z2:5.40}
 ];
 const rangeFurniture=basementObstacles.map(r=>({...r,x1:r.x1+RANGE_OFFSET,x2:r.x2+RANGE_OFFSET}));
-export const obstacles=[...furniture,...wallRects,...sharedWall,...rangeFurniture];
+export const obstacles=[...furniture,...extensionFurniture,...wallRects,...sharedWall,...rangeFurniture];
 // Agent seats are entered on purpose, but manual navigation treats the chairs as furniture.
 export const chairCenters=[[-5.33,.23],[-5.33,-2.33],[-2.67,.23],[-2.67,-2.33],[4.35,-2.63],[0,-4.63],[-4.78,2.13],[4.42,4.81],[5.47,4.81]];
 const inside=(r,x,z,pad)=>x>=r.x1-pad&&x<=r.x2+pad&&z>=r.z1-pad&&z<=r.z2+pad;
-export function blocked(x,z,pad=.19){return x<-6.75+pad||x>RANGE_OFFSET+6.65-pad||z<-5.28+pad||z>FRONT_EDGE-.16-pad||obstacles.some(r=>inside(r,x,z,pad))}
+export function blocked(x,z,pad=.19){return x<-6.75+pad||x>RANGE_OFFSET+6.65-pad||z<-5.28+pad||z>(x<RANGE_PORTAL.x?EXT_FRONT:FRONT_EDGE)-.16-pad||obstacles.some(r=>inside(r,x,z,pad))}
 function localDoor(d,x,z){return d.axis==='z'?[z-d.z,x-d.x]:[x-d.x,z-d.z]}
 export function doorBlocked(x,z,openness,pad=.19,d=door){
  const [along,normal]=localDoor(d,x,z);
@@ -75,7 +91,7 @@ export function manualBlocked(x,z,openness,avatarPoints=[],pad=.20){
  const movingDoor=Array.isArray(openness)?doorsBlocked(x,z,openness,pad):doorBlocked(x,z,openness,pad);
  return blocked(x,z,pad)||movingDoor||chairCenters.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.42+pad)||avatarPoints.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.54);
 }
-const step=.20,minX=-6.5,minZ=-5,nx=136,nz=52;
+const step=.20,minX=-6.5,minZ=-5,nx=136,nz=81;
 const cell=(i,j)=>[minX+i*step,minZ+j*step];
 export function segmentClear(a,b,pad=.19){const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.065));for(let i=0;i<=n;i++){const t=i/n;if(blocked(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,pad))return false}return true}
 const gridFree=new Map();function free(i,j){const k=j*nx+i;if(!gridFree.has(k))gridFree.set(k,!blocked(...cell(i,j)));return gridFree.get(k)}

@@ -18,3 +18,5 @@ test('working, pending and unknown agents are never marked for breaks and verifi
  const original=JSON.stringify(agents);const plan=planDeskFirst(agents,80);
  assert.deepEqual(Object.keys(plan).sort(),['d','e']);assert.equal(JSON.stringify(agents),original);
 });
+
+test('verified idle agents rotate into the lounge game and TV without changing status',()=>{const a=[{id:'c',status:'completed'}];const activities=Array.from({length:8},(_,n)=>planDeskFirst(a,n*DESK_CYCLE_SECONDS+DESK_PERIOD_SECONDS).c.kind);assert.ok(activities.includes('game'));assert.ok(activities.includes('lounge'));assert.equal(a[0].status,'completed')});

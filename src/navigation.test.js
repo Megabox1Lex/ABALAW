@@ -35,9 +35,16 @@ test('armory display destinations and all return paths remain clear',()=>{
 });
 
 import {FRONT_EDGE,roomAt} from './basement.js';
-test('removed exterior areas cannot be entered from either remaining room',()=>{
+test('office expansion remains within the new lounge and bathroom; removed exterior areas stay absent',()=>{
  assert.equal(roomAt(...OFFICE_ENTRY),'office');assert.equal(roomAt(...RANGE_ENTRY),'range');
- assert.ok(blocked(-1.7,7.18));assert.ok(blocked(RANGE_OFFSET+.1,7.18));
- for(const x of [-1.7,RANGE_OFFSET+.1]){assert.ok(blocked(x,FRONT_EDGE));assert.deepEqual(route(OFFICE_ENTRY,[x,7.18]),[])}
+ assert.ok(blocked(RANGE_OFFSET+.1,7.18));assert.ok(blocked(.4,12));assert.ok(blocked(7.2,8));
+ assert.ok(blocked(-1.7,FRONT_EDGE));assert.ok(!blocked(.4,FRONT_EDGE));
  assert.ok(doors.every(d=>!['garden-entry','hangar-entry','roof-cross'].includes(d.id)));
+});
+import {LOUNGE_ENTRY,BATH_ENTRY,WATCH_SEAT,GAME_SEAT} from './extension-layout.js';
+test('new lounge, media seats, bathroom and shower are connected to the office',()=>{
+ for(const point of [LOUNGE_ENTRY,BATH_ENTRY,[WATCH_SEAT.x,WATCH_SEAT.z],[GAME_SEAT.x,GAME_SEAT.z],[-5.48,10.4]]){
+  valid(OFFICE_ENTRY,point);valid(point,OFFICE_ENTRY);
+ }
+ assert.ok(blocked(4.3,8.2));assert.ok(blocked(-2.85,9.3));assert.ok(blocked(-4.28,10.2));
 });

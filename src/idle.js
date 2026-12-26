@@ -1,10 +1,12 @@
+import {WATCH_SEAT,GAME_SEAT} from './extension-layout.js';
 // Pure decorative animation planner; agent status is never changed here.
 export const IDLE_ACTIVITIES={
  chatLeft:{kind:'chat',x:-1.05,z:2.15,yaw:-Math.PI/2,label:'Chatting'},
  chatRight:{kind:'chat',x:.65,z:2.15,yaw:Math.PI/2,label:'Chatting'},
  coffee:{kind:'coffee',x:4.49,z:2.65,yaw:Math.PI,label:'Coffee break'},
  reading:{kind:'reading',x:3.90,z:-3.88,yaw:0,label:'Reading'},
- lounge:{kind:'lounge',x:4.42,z:4.81,yaw:Math.PI,label:'Relaxing'}
+ lounge:{kind:'lounge',...WATCH_SEAT,label:'Watching TV · simulated'},
+ game:{kind:'game',...GAME_SEAT,label:'Playing video game · simulated'}
 };
 export function planIdle(agents,epoch=0){
  const idle=agents.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id);
@@ -13,7 +15,7 @@ export function planIdle(agents,epoch=0){
  const ordered=idle.slice(shift).concat(idle.slice(0,shift));
  const result={};
  if(ordered.length>=2){result[ordered.shift()]={...IDLE_ACTIVITIES.chatLeft};result[ordered.shift()]={...IDLE_ACTIVITIES.chatRight}}
- const solo=[IDLE_ACTIVITIES.coffee,IDLE_ACTIVITIES.reading,IDLE_ACTIVITIES.lounge];
+ const solo=[IDLE_ACTIVITIES.coffee,IDLE_ACTIVITIES.reading,IDLE_ACTIVITIES.lounge,IDLE_ACTIVITIES.game];
  ordered.forEach((id,i)=>result[id]={...solo[(i+epoch)%solo.length]});
  return result;
 }
@@ -31,6 +33,6 @@ export function planDeskFirst(agents,elapsed=0){
  const group=idle.slice(offset).concat(idle.slice(0,offset)).slice(0,2);
  // Rotate between social chats and individual environment activities.
  if(group.length===2&&epoch%2===0){return {[group[0].id]:IDLE_ACTIVITIES.chatLeft,[group[1].id]:IDLE_ACTIVITIES.chatRight}}
- const solo=[IDLE_ACTIVITIES.coffee,IDLE_ACTIVITIES.reading,IDLE_ACTIVITIES.lounge];
+ const solo=[IDLE_ACTIVITIES.coffee,IDLE_ACTIVITIES.reading,IDLE_ACTIVITIES.lounge,IDLE_ACTIVITIES.game];
  return Object.fromEntries(group.map((a,i)=>[a.id,{...solo[(epoch+i)%solo.length]}]));
 }

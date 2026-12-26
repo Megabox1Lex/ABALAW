@@ -29,7 +29,11 @@ function finishTexture(kind){
      v=222+13*Math.sin(t*.21)+7*Math.sin(t*.82)+5*Math.sin(t*2.73)+r()*12;
    }else if(kind==='leather'){
      v=235+(r()-.5)*25+4*Math.sin(x*1.6)*Math.sin(y*1.46);
-   }else if(kind==='carpet'){
+   }else if(kind==='metal'){
+     v=227+6*Math.sin(y*2.2)+r()*12;
+   }else if(kind==='plaster'){
+     v=239+(r()-.5)*13+3*Math.sin(x*.18)*Math.cos(y*.16);
+   }else if(kind==='carpet'||kind==='fabric'){
      v=224+((x%4===0||y%4===0)?-6:6)+r()*14+3*Math.cos((x+y)*Math.PI/8);
    }else{
      const wave=Math.sin(x*.022+y*.013+1.3*Math.sin(y*.042)+.62*Math.cos(x*.059));
@@ -39,13 +43,26 @@ function finishTexture(kind){
  }
  ctx.putImageData(im,0,0);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;
- texCache.set(kind,t);return t;
+ // Normal and roughness are linear data maps, not sRGB color maps.
+ const normal=document.createElement('canvas'),rough=document.createElement('canvas');normal.width=normal.height=rough.width=rough.height=512;
+ const nc=normal.getContext('2d'),rc=rough.getContext('2d'),n=nc.createImageData(512,512),rmap=rc.createImageData(512,512);
+ const sample=(x,y)=>im.data[4*(((y+512)%512)*512+(x+512)%512)]/255;
+ const strength=kind==='carpet'||kind==='fabric'?.37:kind==='walnut'?.50:.27;
+ const base={walnut:.46,leather:.68,carpet:.91,fabric:.87,stone:.33,metal:.27,plaster:.88}[kind]??.8;
+ for(let y=0;y<512;y++)for(let x=0;x<512;x++){
+   const dx=(sample(x+1,y)-sample(x-1,y))*strength,dy=(sample(x,y+1)-sample(x,y-1))*strength,len=Math.hypot(dx,dy,1),i=(y*512+x)*4;
+   n.data[i]=128-dx/len*127;n.data[i+1]=128+dy/len*127;n.data[i+2]=128+127/len;n.data[i+3]=255;
+   rmap.data[i]=rmap.data[i+1]=rmap.data[i+2]=Math.min(255,Math.max(0,(base+(sample(x,y)-.88)*.2)*255));rmap.data[i+3]=255;
+ }
+ nc.putImageData(n,0,0);rc.putImageData(rmap,0,0);
+ const normals=new THREE.CanvasTexture(normal),roughness=new THREE.CanvasTexture(rough);for(const data of [normals,roughness]){data.colorSpace=THREE.NoColorSpace;data.wrapS=data.wrapT=THREE.RepeatWrapping;data.anisotropy=4}
+ const maps={map:t,normalMap:normals,roughnessMap:roughness};texCache.set(kind,maps);return maps;
 }
-function finish(kind,color){
+export function finish(kind,color){
  const k=kind+color;if(materialCache.has(k))return materialCache.get(k);
- const settings={walnut:[.42,.02,.09],leather:[.72,0,.055],carpet:[.95,0,.038],stone:[.31,.05,.06]};
- const [roughness,metalness,bumpScale]=settings[kind];
- const map=finishTexture(kind);const material=new THREE.MeshStandardMaterial({color,map,bumpMap:map,roughness,metalness,bumpScale});
+ const settings={walnut:[.06,.70],leather:[0,.40],carpet:[0,.17],fabric:[0,.20],stone:[.09,.70],metal:[.82,1.1],plaster:[0,.26]};
+ const [metalness,envMapIntensity]=settings[kind]??[0,.4];const maps=finishTexture(kind);
+ const material=new THREE.MeshStandardMaterial({color,...maps,normalScale:new THREE.Vector2(.65,.65),roughness:1,metalness,envMapIntensity});
  materialCache.set(k,material);return material;
 }
 export function finishedBox(parent,x,y,z,w,h,d,color,kind='walnut',radius=.035){
