@@ -1,4 +1,4 @@
-import {EXT_FRONT,extensionFurniture} from './extension-layout.js';
+import {EXT_FRONT,BATH_FRONT,extensionFurniture} from './extension-layout.js';
 import {RANGE_OFFSET,RANGE_PORTAL,basementObstacles,FRONT_EDGE} from './basement.js';
 // Shared world geometry: glass partitions and furniture are both collision surfaces.
 export const CEILING=3.50;
@@ -26,15 +26,16 @@ export const partitions=[
  wall(-2.85,FRONT_EDGE,-.95,FRONT_EDGE),
  wall(1.75,FRONT_EDGE,RANGE_PORTAL.x,FRONT_EDGE),
  // The front extension is limited to the executive half, with a private bathroom.
- wall(-6.90,FRONT_EDGE,-6.90,EXT_FRONT,true),
- wall(-6.90,EXT_FRONT,-2.85,EXT_FRONT,true),
- wall(-2.85,EXT_FRONT,RANGE_PORTAL.x,EXT_FRONT),
+ wall(-6.90,FRONT_EDGE,-6.90,BATH_FRONT,true),
+ wall(-6.90,BATH_FRONT,-6.90,EXT_FRONT),
+ wall(-6.90,BATH_FRONT,-2.85,BATH_FRONT,true),
+ wall(-6.90,EXT_FRONT,RANGE_PORTAL.x,EXT_FRONT),
  wall(RANGE_PORTAL.x,FRONT_EDGE,RANGE_PORTAL.x,EXT_FRONT),
  wall(-2.85,FRONT_EDGE,-2.85,6.80,true),
- wall(-2.85,8.50,-2.85,EXT_FRONT,true),
+ wall(-2.85,8.50,-2.85,BATH_FRONT,true),
  wall(-6.90,9.35,-6.28,9.35),
  wall(-4.68,9.35,-4.28,9.35),
- wall(-4.28,9.35,-4.28,EXT_FRONT),
+ wall(-4.28,9.35,-4.28,BATH_FRONT),
  wall(RANGE_PORTAL.x,FRONT_EDGE,RANGE_OFFSET+6.90,FRONT_EDGE)
 
 ];
@@ -91,7 +92,7 @@ export function manualBlocked(x,z,openness,avatarPoints=[],pad=.20){
  const movingDoor=Array.isArray(openness)?doorsBlocked(x,z,openness,pad):doorBlocked(x,z,openness,pad);
  return blocked(x,z,pad)||movingDoor||chairCenters.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.42+pad)||avatarPoints.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.54);
 }
-const step=.20,minX=-6.5,minZ=-5,nx=136,nz=81;
+const step=.20,minX=-6.5,minZ=-5,nx=136,nz=Math.ceil((EXT_FRONT-minZ)/step)+1;
 const cell=(i,j)=>[minX+i*step,minZ+j*step];
 export function segmentClear(a,b,pad=.19){const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.065));for(let i=0;i<=n;i++){const t=i/n;if(blocked(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,pad))return false}return true}
 const gridFree=new Map();function free(i,j){const k=j*nx+i;if(!gridFree.has(k))gridFree.set(k,!blocked(...cell(i,j)));return gridFree.get(k)}

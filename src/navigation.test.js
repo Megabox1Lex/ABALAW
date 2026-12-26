@@ -35,13 +35,13 @@ test('armory display destinations and all return paths remain clear',()=>{
 });
 
 import {FRONT_EDGE,roomAt} from './basement.js';
-test('office expansion remains within the new lounge and bathroom; removed exterior areas stay absent',()=>{
+test('office expansion stays within the executive floor; removed exterior areas stay absent',()=>{
  assert.equal(roomAt(...OFFICE_ENTRY),'office');assert.equal(roomAt(...RANGE_ENTRY),'range');
- assert.ok(blocked(RANGE_OFFSET+.1,7.18));assert.ok(blocked(.4,12));assert.ok(blocked(7.2,8));
+ assert.ok(blocked(RANGE_OFFSET+.1,7.18));assert.ok(!blocked(.4,12));assert.ok(blocked(.4,17));assert.ok(blocked(7.2,8));
  assert.ok(blocked(-1.7,FRONT_EDGE));assert.ok(!blocked(.4,FRONT_EDGE));
  assert.ok(doors.every(d=>!['garden-entry','hangar-entry','roof-cross'].includes(d.id)));
 });
-import {LOUNGE_ENTRY,BATH_ENTRY,WATCH_SEAT,GAME_SEAT} from './extension-layout.js';
+import {LOUNGE_ENTRY,BATH_ENTRY,GALLERY_ENTRY,WATCH_SEAT,GAME_SEAT,EXT_FRONT,BATH_FRONT} from './extension-layout.js';
 test('new lounge, media seats, bathroom and shower are connected to the office',()=>{
  for(const point of [LOUNGE_ENTRY,BATH_ENTRY,[WATCH_SEAT.x,WATCH_SEAT.z],[GAME_SEAT.x,GAME_SEAT.z],[-5.48,10.4]]){
   valid(OFFICE_ENTRY,point);valid(point,OFFICE_ENTRY);
@@ -53,4 +53,12 @@ test('bathtub has collision without blocking bathroom or shower access',()=>{
  assert.ok(blocked(-3.56,10.35));assert.ok(blocked(-3.56,11.37));
  valid(BATH_ENTRY,[-3.56,8.95]);valid([-3.56,8.95],BATH_ENTRY);
  valid(BATH_ENTRY,[-5.48,10.4]);valid([-5.48,10.4],BATH_ENTRY);
+});
+
+test('enlarged executive gallery creates connected walkable floor, with privacy and perimeter collision',()=>{
+ assert.ok(EXT_FRONT-BATH_FRONT>5);valid(OFFICE_ENTRY,GALLERY_ENTRY);valid(GALLERY_ENTRY,OFFICE_ENTRY);
+ valid(LOUNGE_ENTRY,GALLERY_ENTRY);valid(GALLERY_ENTRY,LOUNGE_ENTRY);
+ for(const x of [-4.75,0,4.75]){valid(GALLERY_ENTRY,[x,14]);assert.ok(blocked(x,EXT_FRONT))}
+ assert.ok(blocked(-5.9,14));assert.ok(blocked(5.9,14));
+ assert.ok(blocked(-4.9,BATH_FRONT));assert.ok(!blocked(.35,BATH_FRONT));
 });

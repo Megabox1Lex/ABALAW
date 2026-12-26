@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {finishedBox,finishedCylinder,batchBoxes,flutedPanels,finish} from './procedural.js';
-import {EXT_FRONT} from './extension-layout.js';
+import {EXT_FRONT,BATH_FRONT} from './extension-layout.js';
 
 function flatPicture(parent,canvas,x,y,z,w,h,ry=0,emission=false){
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
@@ -48,7 +48,7 @@ function mediaScreen(parent){
 }
 
 export function buildExtension(p,api){
- const {box,cyl,sphere,group,sign,marbleTexture,lamp}=api;const base=group(p);base.name='Executive lounge and bath';
+ const {box,cyl,sphere,group,sign,marbleTexture,lamp,panoramicWindow,skyTexture}=api;const base=group(p);base.name='Executive lounge and bath';
  const front=EXT_FRONT,back=5.53,d=front-back;box(base,0,-.30,(front+back)/2,14.2,.55,d+.04,'#32393b');
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(14.04,d),finish('stone','#ffffff').clone());floor.material.map=marbleTexture();floor.rotation.x=-Math.PI/2;floor.position.set(0,.01,(front+back)/2);floor.receiveShadow=true;base.add(floor);
  // A honed limestone bathroom floor and chic dark lounge carpet.
@@ -123,8 +123,28 @@ export function buildExtension(p,api){
  // Folded towels on a narrow teak bath caddy, leaving the open bowl visible.
  finishedBox(tub,0,.752,-.37,.98,.044,.24,'#9b7250','walnut',.018);
  finishedBox(tub,-.18,.81,-.37,.36,.073,.21,'#e7ddc9','carpet',.026);
+ // A generous, connected panoramic executive gallery, deliberately left open for walking and piloting.
+ const galleryDepth=EXT_FRONT-BATH_FRONT,mid=(BATH_FRONT+EXT_FRONT)/2;
+ // Floor-wide double brass inlays and a contrasting graphite centerpiece runner.
+ finishedBox(base,0,.029,mid,9.48,.035,galleryDepth-.72,'#333d3d','stone',.022);
+ for(const x of [-4.72,4.72])box(base,x,.053,mid,.037,.008,galleryDepth-.70,'#b89b64');
+ for(const z of [BATH_FRONT+.35,EXT_FRONT-.35])box(base,0,.053,z,9.48,.008,.037,'#b89b64');
+ for(const x of [-6.75,6.75])box(base,x,.045,mid,.033,.009,galleryDepth-.14,'#b89b64');
+ // Low window banquettes create seating alcoves without interrupting the central walkable floor.
+ for(const side of [-1,1]){
+  const x=side*5.93;finishedBox(base,x,.23,13.87,.90,.38,3.16,'#4d382d','walnut',.08);
+  for(let i=0;i<3;i++)finishedBox(base,x,.54,12.86+i*1.01,.81,.20,.96,'#67594c','leather',.078);
+  finishedBox(base,x+side*.38,.83,13.87,.15,.72,3.16,'#56473d','leather',.052);
+  for(const z of [12.35,15.40])finishedBox(base,x,.65,z,.84,.42,.13,'#56473d','leather',.045);
+  for(const z of [12.48,15.26])box(base,x,.12,z,.55,.12,.11,'#b39b67');
+ }
+ // Panoramic mountains as cutaway glazing: visible in overview on the rearward side,
+ // and around the front and opposite side during first-person exploration.
+ const panorama=[];panorama.push(panoramicWindow(base,-6.94,mid,galleryDepth-.12,Math.PI/2,skyTexture));
+ // Gallery identity plaque on the bathroom exterior wall, rather than a floating label.
+ const badge=sign(base,'EXECUTIVE GALLERY',-4.86,.31,BATH_FRONT+.065,2.6,.28,0);badge.material.side=THREE.FrontSide;
  // First-person cutaway ceiling, restrained warm recessed strips.
- const shell=group(base);shell.visible=false;const ceiling=box(shell,0,3.58,(front+back)/2,14.04,.12,d,'#d9d7ce');ceiling.castShadow=false;
- for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false}
- return {drawMedia:media.draw,pick:media.pick,setShell:v=>shell.visible=v};
+ const shell=group(base);shell.visible=false;panorama.push(panoramicWindow(shell,0,EXT_FRONT+.025,13.85,Math.PI,skyTexture));panorama.push(panoramicWindow(shell,6.96,mid,galleryDepth-.15,-Math.PI/2,skyTexture));const ceiling=box(shell,0,3.58,(front+back)/2,14.04,.12,d,'#d9d7ce');ceiling.castShadow=false;
+ for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1,13.2,15.6]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false}
+ return {drawMedia:media.draw,pick:media.pick,panorama,setShell:v=>shell.visible=v};
 }

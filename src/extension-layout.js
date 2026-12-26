@@ -1,5 +1,7 @@
 // Office-only expansion, coordinates in the existing virtual world.
-export const EXT_FRONT=11.53;
+export const BATH_FRONT=11.53;
+export const EXT_FRONT=16.63;
+export const GALLERY_ENTRY=[.35,13.65];
 export const LOUNGE_ENTRY=[.4,7.1];
 export const BATH_ENTRY=[-3.75,7.65];
 export const WATCH_SEAT={x:3.25,z:9.4,yaw:0};
@@ -12,5 +14,7 @@ export const extensionFurniture=[
  {x1:-6.48,x2:-4.70,z1:5.80,z2:6.62}, // vanity
  {x1:-6.48,x2:-5.55,z1:7.68,z2:8.53}, // toilet
  {x1:-6.70,x2:-6.36,z1:9.68,z2:11.24}, // shower wall fittings
- {x1:-4.09,x2:-3.03,z1:9.40,z2:11.45} // freestanding bathtub and filler
+ {x1:-4.09,x2:-3.03,z1:9.40,z2:11.45}, // freestanding bathtub and filler
+ {x1:-6.36,x2:-5.43,z1:12.26,z2:15.48}, // left gallery window bench
+ {x1:5.41,x2:6.44,z1:12.26,z2:15.48} // right gallery window bench
 ];
