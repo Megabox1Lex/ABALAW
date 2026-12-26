@@ -5,4 +5,6 @@ test('stale and absent are unknown',()=>{assert.equal(effective(row,now+360000),
 test('no live records means all agents unknown',()=>assert.ok(deriveRows([],'live',now).every(a=>a.status==='unknown')));
 test('even a preview parameter cannot fabricate activity',()=>assert.ok(deriveRows([],'demo').every(a=>a.status==='unknown')));
 
-test('Justus is a sixth independently verified agent, not inferred from animation',()=>{const rows=deriveRows([{id:'justus',...row}],'live',now);assert.equal(rows.length,6);assert.equal(rows.find(a=>a.id==='justus').status,'working');assert.equal(deriveRows([],'live',now).find(a=>a.id==='justus').status,'unknown')});
+test('Justus is a sixth independently verified agent, not inferred from animation',()=>{const rows=deriveRows([{id:'justus',...row}],'live',now);assert.equal(rows.length,7);assert.equal(rows.find(a=>a.id==='justus').status,'working');assert.equal(deriveRows([],'live',now).find(a=>a.id==='justus').status,'unknown')});
+
+test('Atlas is the seventh agent and receives only independently verified news status',()=>{const rows=deriveRows([{id:'atlas',...row}],'live',now);assert.equal(rows.length,7);assert.equal(rows.find(a=>a.id==='atlas').status,'working');assert.equal(deriveRows([],'live',now).find(a=>a.id==='atlas').status,'unknown')});

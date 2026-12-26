@@ -71,3 +71,5 @@ aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-track{background:#17
 @media(max-width:680px){.graphics-toggle{top:8px;right:7px;padding:3px 4px;font-size:8px}.graphics-toggle button{font-size:9px;padding:3px 5px}.fallback{inset:115px 8px 58px;padding:8px}.fallback-title{font-size:18px}.fallback p{font-size:11px}.fallback .floorplan{max-width:100%;padding:5px}.fallback .floorplan button{width:64px;font-size:9px}}
 
 .fallback .floorplan button{color:#f5eedc}.fallback .floorplan button small{color:#c7d5c6}
+
+.atlas-visit{font-size:12px;width:100%;margin-top:8px;background:#294940;border-color:#ad9765;color:#f6e4ba}

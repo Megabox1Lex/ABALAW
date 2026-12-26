@@ -21,7 +21,7 @@ import {routeStepClear} from './navigation.js';
 test('office and range share a connected floor and paths enter the portal in both directions',()=>{
  for(const exit of exits){valid(exit,RANGE_ENTRY);valid(RANGE_ENTRY,exit)}
  valid(OFFICE_ENTRY,RANGE_ENTRY);valid(RANGE_ENTRY,OFFICE_ENTRY);
- assert.ok(!blocked(RANGE_PORTAL.x,RANGE_PORTAL.z));assert.ok(blocked(RANGE_PORTAL.x,0));assert.ok(blocked(RANGE_PORTAL.x,3));assert.ok(blocked(RANGE_OFFSET+7,0));
+ assert.ok(!blocked(RANGE_PORTAL.x,RANGE_PORTAL.z));assert.ok(blocked(RANGE_PORTAL.x,0));assert.ok(blocked(RANGE_PORTAL.x,3));assert.ok(!blocked(RANGE_OFFSET+7,0));assert.ok(blocked(RANGE_OFFSET+12,0));
 });
 test('automatic path movement cannot enter the virtual metal door while closed',()=>{
  const i=doors.findIndex(d=>d.id==='range-entry'),closed=doors.map(()=>0),open=doors.map(()=>1);
@@ -61,4 +61,13 @@ test('enlarged executive gallery creates connected walkable floor, with privacy 
  for(const x of [-4.75,0,4.75]){valid(GALLERY_ENTRY,[x,14]);assert.ok(blocked(x,EXT_FRONT))}
  assert.ok(blocked(-5.9,14));assert.ok(blocked(5.9,14));
  assert.ok(blocked(-4.9,BATH_FRONT));assert.ok(!blocked(.35,BATH_FRONT));
+});
+
+import {ATLAS_ENTRY,ATLAS_SEAT,RANGE_RIGHT} from './basement.js';
+test('expanded command center and Atlas newsroom are connected without crossing furnishings',()=>{
+ valid(OFFICE_ENTRY,ATLAS_ENTRY);valid(ATLAS_ENTRY,OFFICE_ENTRY);
+ valid(RANGE_ENTRY,[RANGE_OFFSET+9.3,3.8]);valid([RANGE_OFFSET+9.3,3.8],ATLAS_ENTRY);
+ assert.ok(blocked(...ATLAS_SEAT));assert.ok(blocked(RANGE_OFFSET+10.1,-4.1));
+ assert.ok(blocked(RANGE_OFFSET+RANGE_RIGHT,0));assert.ok(!blocked(RANGE_OFFSET+8.0,2.2));
+ assert.ok(doors.some(d=>d.id==='newsroom'));
 });

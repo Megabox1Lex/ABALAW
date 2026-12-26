@@ -4,7 +4,8 @@ export const AGENTS = [
   {id:'themis',name:'Themis',role:'Legal research',color:'#b65b6e',desk:[1.75,-2.03],skin:'#e5b58b'},
   {id:'chronos',name:'Chronos',role:'Scheduling',color:'#739a67',desk:[-1.75,.93],skin:'#e9c69b'},
   {id:'athena',name:'Athena',role:'Teaching & coaching',color:'#9d82c5',desk:[1.75,.93],skin:'#e9bfa3'},
-  {id:'justus',name:'Justus',role:'PH-law AI co-counsel',color:'#b7a16a',skin:'#d9aa83',companion:true}
+  {id:'justus',name:'Justus',role:'PH-law AI co-counsel',color:'#b7a16a',skin:'#d9aa83',companion:true},
+  {id:'atlas',name:'Atlas',role:'News & current affairs',color:'#559f9e',skin:'#d4ad8b',deskOnly:true}
 ];
 export const LABELS={working:'Working',waiting:'Waiting',attention:'Needs attention',completed:'Completed',idle:'Idle',unknown:'Unknown'};
 export function effective(row,now=Date.now()){

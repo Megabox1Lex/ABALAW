@@ -10,7 +10,7 @@ import {AGENTS} from './status.js';
 import {companionRoute,JUSTUS_RECEPTION} from './follower.js';
 import {planDeskFirst,DESK_CYCLE_SECONDS,DESK_PERIOD_SECONDS} from './idle.js';
 import {lookVector,walkingVector,dragLook} from './view.js';
-import {RANGE_OFFSET,RANGE_ENTRY,OFFICE_ENTRY,RANGE_PORTAL,FRONT_EDGE,roomAt} from './basement.js';
+import {RANGE_OFFSET,RANGE_ENTRY,OFFICE_ENTRY,RANGE_PORTAL,RANGE_RIGHT,RANGE_RIGHT_EDGE,ATLAS_LOCAL_SEAT,ATLAS_SEAT,ATLAS_ENTRY,FRONT_EDGE,roomAt} from './basement.js';
 import {tokenPosition,tokenLit,moveToy,ribbonPoint} from './arcade.js';
 import {displayManila} from './clock.js';
 import {route as routeXY,blocked,partitions,doors,CEILING,doorsBlocked,advanceDoors,manualBlocked,routeStepClear} from './navigation.js';
@@ -105,7 +105,7 @@ function executiveCarpet(p){
  for(const x of [-1.87,1.87]){box(g,x,.047,0,.070,.009,d-.21,'#b58b42');box(g,x-Math.sign(x)*.11,.048,0,.026,.008,d-.43,'#d8b765')}
  for(const x of [-1.70,1.70])for(const z of [-2.17,2.17]){const b=box(g,x,.05,z,.105,.008,.105,'#d8b765');b.rotation.y=Math.PI/4}
 }
-function logoTexture(){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,1024,256);x.fillStyle='#edcb8b';x.textAlign='center';x.font='bold 98px Georgia';x.fillText('ABALAW',512,118);x.font='bold 23px sans-serif';x.letterSpacing='4px';x.fillText('TEAM LEX  •  VIRTUAL OFFICE',512,174);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function logoTexture(){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.clearRect(0,0,1024,256);x.fillStyle='#edcb8b';x.textAlign='center';x.font='bold 98px Georgia';x.fillText('ABALAW',512,118);x.font='bold 23px sans-serif';x.letterSpacing='4px';x.fillText('ARROZ BALBIN & ASSOCIATES',512,174);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function marbleTexture(){const c=document.createElement('canvas');c.width=c.height=1536;const ctx=c.getContext('2d');
  let seed=137;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const tileW=c.width/10,tileH=c.height/8;
@@ -253,11 +253,12 @@ function createChessSet(p,x,y,z){
 }
 function buildRangeWing(p){
  const charcoal='#20272d',wall='#222a31',br='#94846b',darkSteel='#151c22',slate='#253038';
- box(p,0,-.30,0,14.2,.52,11.3,'#12171c');box(p,0,-.018,0,14.02,.055,11.08,'#20272c');
+ const extra=RANGE_RIGHT_EDGE-7.02,middle=extra/2;
+ box(p,middle,-.30,0,14.2+extra,.52,11.3,'#12171c');box(p,middle,-.018,0,14.02+extra,.055,11.08,'#20272c');
  // Cutaway lower-level gallery: graphite floor, softly lit decorative walls and abstract target artwork.
- for(let x=-6;x<=6;x+=2){box(p,x,.018,0,.019,.009,10.98,'#10171c')}
- for(let z=-4.5;z<=4.5;z+=1.8)box(p,0,.019,z,13.96,.009,.019,'#10171c');
- box(p,0,1.78,-5.53,14.1,3.55,.18,wall);
+ for(let x=-6;x<=11;x+=2){box(p,x,.018,0,.019,.009,10.98,'#10171c')}
+ for(let z=-4.5;z<=4.5;z+=1.8)box(p,middle,.019,z,13.96+extra,.009,.019,'#10171c');
+ box(p,middle,1.78,-5.53,14.1+extra,3.55,.18,wall);
  const wallSegments=[[-5.55,RANGE_PORTAL.z-RANGE_PORTAL.halfWidth],[RANGE_PORTAL.z+RANGE_PORTAL.halfWidth,5.55]];
  const upperWall=group(p);
  for(const [start,end] of wallSegments){const center=(start+end)/2,depth=end-start;box(p,-7.02,.60,center,.18,1.2,depth,wall);box(upperWall,-7.02,2.37,center,.18,2.33,depth,wall)}
@@ -283,8 +284,10 @@ function buildRangeWing(p){
  // The command room has an independent automatic virtual glass entrance.
  divider(-.55,-5.36,-.55,-1.72);
  divider(-.55,-1.72,1.18,-1.72);
- divider(3.10,-1.72,6.68,-1.72,'COMMAND CENTER');
- divider(6.68,-1.72,6.68,-5.36);
+ divider(3.10,-1.72,8.42,-1.72,'COMMAND CENTER');
+ divider(10.28,-1.72,11.68,-1.72);
+ divider(11.68,-1.72,11.68,-5.36);
+ box(p,9.35,.024,-1.72,1.86,.018,.17,'#b79b65');
  box(p,2.15,.024,-1.72,1.92,.018,.17,'#b79b65');
 
  box(p,3.05,.027,-3.41,6.85,.018,3.16,'#273337');
@@ -329,7 +332,7 @@ function buildRangeWing(p){
  for(let x=-2.4;x<=2.4;x+=.8)for(let i=0;i<3;i++){
    box(desk,x,.22+i*.24,.445,.71,.19,.045,'#59656b');box(desk,x,.22+i*.24,.48,.27,.025,.04,'#abb6b3');
  }
- const titles=['OFFICE MAP','TEAM LEX','MANILA CLOCK'];
+ const titles=['OFFICE MAP','AGENT STATUS','MANILA CLOCK'];
  for(let i=0;i<3;i++){const x=(i-1)*1.78;
    box(desk,x,1.56,.05,1.63,.88,.13,'#18262b');box(desk,x,1.56,.125,1.49,.74,.02,'#24484e');
    sign(desk,titles[i],x,1.91,.15,1.39,.15);
@@ -337,6 +340,29 @@ function buildRangeWing(p){
    box(desk,x,1.045,.33,.64,.045,.27,'#1d282d');
  }
  sign(desk,'COMMAND CENTER  •  DISPLAY ONLY',0,2.45,.08,4.9,.30);
+ // Atlas's newsroom is part of the expanded command center. Displays are informational labels, not simulated live headlines.
+ finishedBox(p,9.35,.035,-3.55,4.60,.022,3.40,'#263d40','carpet',.01);
+ for(const z of [-5.19,-1.90])box(p,9.35,.057,z,4.54,.012,.035,'#b8a16b');
+ finishedBox(p,9.35,.50,-4.30,3.05,.91,.82,'#4b3930','walnut',.04);
+ finishedBox(p,9.35,1.01,-4.30,3.15,.10,.94,'#a5a99e','stone',.035);
+ for(const x of [8.31,9.35,10.39]){
+  finishedBox(p,x,1.48,-4.48,.93,.62,.11,'#1c2b30','metal',.025);
+  box(p,x,1.48,-4.412,.84,.53,.025,'#294d53');
+  const title=x<9?'LOCAL':x>10?'WORLD':'PHILIPPINES';sign(p,title,x,1.66,-4.390,.78,.16);
+  for(let i=0;i<3;i++){box(p,x-.22,1.42-i*.105,-4.387,.31,.038,.015,'#7cb4b2');box(p,x+.18,1.42-i*.105,-4.385,.37,.032,.013,'#c6b07e')}
+  box(p,x,1.075,-4.15,.56,.036,.25,'#253238');
+ }
+ const atlasName=sign(p,'ATLAS  •  NEWS ANALYST',9.35,2.34,-5.37,3.12,.32);
+ finishedBox(p,9.35,2.82,-5.31,3.55,.29,.07,'#34454b','metal',.026);
+ sign(p,'CURRENT AFFAIRS  |  CONTEXT  |  INSIGHT',9.35,2.82,-5.255,3.42,.20);
+ chair(p,ATLAS_LOCAL_SEAT[0],ATLAS_LOCAL_SEAT[1],'#559f9e');
+ // The new circulation area remains open; a low executive bench serves the newsroom entrance.
+ finishedBox(p,11.03,.36,1.66,.80,.54,3.05,'#373b3a','walnut',.06);
+ for(let i=0;i<3;i++)finishedBox(p,11.03,.68,.66+i,.74,.19,.92,'#585c59','leather',.055);
+ finishedBox(p,11.38,.99,1.66,.15,.70,3.05,'#454a47','leather',.04);
+ for(const z of [0.18,3.14])finishedBox(p,11.03,.83,z,.75,.35,.14,'#454a47','leather',.04);
+ for(const x of [7.35,11.52])box(p,x,.026,1.76,.025,.015,6.62,'#7b7358');
+
  // Static stylized dark Humvee-inspired vehicle artwork; no operating systems or weapons.
  const car=group(p,3.65,0,2.36);
  box(car,0,.045,0,4.72,.07,3.75,'#293438');
@@ -414,9 +440,9 @@ function buildRangeWing(p){
 
  // Front/right/ceiling are visible only in first-person, preserving the cutaway overview.
  const shell=group(p);shell.visible=false;
- for(const [x,z,w,d] of [[7.02,0,.18,11.15]]){const b=box(shell,x,1.78,z,w,3.55,d,wall);b.castShadow=false}
- const ceiling=box(shell,0,3.57,0,14.1,.12,11.15,'#303a40');ceiling.castShadow=false;ceiling.receiveShadow=false;
- for(const x of centers)for(const z of [-3,2.1]){const lamp=new Mesh(new BoxGeometry(1.26,.035,.23),new THREE.MeshBasicMaterial({color:'#f7e4b9'}));lamp.position.set(x,3.50,z);shell.add(lamp)}
+ for(const [x,z,w,d] of [[RANGE_RIGHT_EDGE,0,.18,11.15],[middle,5.53,14.1+extra,.18]]){const b=box(shell,x,1.78,z,w,3.55,d,wall);b.castShadow=false}
+ const ceiling=box(shell,middle,3.57,0,14.1+extra,.12,11.15,'#303a40');ceiling.castShadow=false;ceiling.receiveShadow=false;
+ for(const x of [...centers,9.35])for(const z of [-3,2.1]){const lamp=new Mesh(new BoxGeometry(1.26,.035,.23),new THREE.MeshBasicMaterial({color:'#f7e4b9'}));lamp.position.set(x,3.50,z);shell.add(lamp)}
  return {setShell:v=>{shell.visible=v;upperWall.visible=v},equipmentPickables,chessSet,updateArcade,updateScore,celebrate,arcadeEndpoint,tokenPos:()=>tokenPos,rotateDisplay:step=>{turretAngle+=step},moveDrone:(axis,step)=>{dronePos=moveToy(dronePos,axis,step)},resetDrone:()=>{dronePos={x:0,y:2.46,z:1.15}}};
 
 }
@@ -442,19 +468,20 @@ function justusDrone(p,a){
  return {base,body,animate}
 }
 function person(p,a){const base=group(p);const body=group(base);const skin=a.skin;const owl=a.id==='lex';
- const suit={keith:'#23354b',lex:'#37404b',iris:'#24374b',themis:'#4d2937',chronos:'#34463d',athena:'#393047',justus:'#333f4a'}[a.id]||'#303b43';
- const accent={keith:'#a72842',lex:'#e5b958',iris:'#5c9ac5',themis:'#e4c0a4',chronos:'#88a67d',athena:'#bba4da',justus:'#b8a06c'}[a.id]||a.color;
+ const suit={keith:'#23354b',lex:'#37404b',iris:'#24374b',themis:'#4d2937',chronos:'#34463d',athena:'#393047',justus:'#333f4a',atlas:'#303d44'}[a.id]||'#303b43';
+ const accent={keith:'#a72842',lex:'#e5b958',iris:'#5c9ac5',themis:'#e4c0a4',chronos:'#88a67d',athena:'#bba4da',justus:'#b8a06c',atlas:'#63b9b5'}[a.id]||a.color;
  box(body,0,.65,0,.46,.46,.28,suit);box(body,0,.68,-.155,.20,.40,.025,'#f4f0e7');box(body,0,.69,-.177,.054,.25,.025,accent);
  for(const [x,rot] of [[-.12,.37],[.12,-.37]]){const lapel=box(body,x,.76,-.178,.105,.24,.025,suit);lapel.rotation.z=rot;const seam=box(body,x*1.22,.71,-.18,.012,.20,.011,'#62676e');seam.rotation.z=rot}
  box(body,.125,.69,-.178,.095,.027,.022,accent);for(const y of [.51,.59])box(body,0,y,-.183,.03,.028,.026,'#b8a06a');
  const head=group(body,0,1.08,0);box(head,0,.065,0,.43,.39,.40,skin);
  if(owl){box(head,0,.25,0,.50,.15,.40,'#be873c');for(const x of [-.17,.17]){const ear=box(head,x,.36,.02,.14,.18,.18,'#b67e33');ear.rotation.z=x>0?-.18:.18;box(head,x,.08,-.21,.235,.235,.06,'#f4d897');box(head,x,.07,-.25,.09,.09,.04,'#392f25');box(head,x,.16,-.26,.23,.025,.025,dark);box(head,x,-.035,-.26,.23,.025,.025,dark);box(head,x-.105,.065,-.26,.027,.20,.025,dark);box(head,x+.105,.065,-.26,.027,.20,.025,dark)}box(head,0,.015,-.275,.11,.09,.10,'#e5a534');box(head,0,.075,-.276,.12,.024,.024,dark)}
  else{
- const hair={keith:'#252426',iris:'#2f2a29',themis:'#4e3029',chronos:'#372a24',athena:'#56392f',justus:'#343130'}[a.id]||'#262424';
+ const hair={keith:'#252426',iris:'#2f2a29',themis:'#4e3029',chronos:'#372a24',athena:'#56392f',justus:'#343130',atlas:'#403f3e'}[a.id]||'#262424';
  // Distinct silhouettes: swept crop, sleek bob, high bun, side part and long waves.
  box(head,0,.24,.025,.45,.13,.43,hair);box(head,0,.09,.155,.45,.27,.14,hair);
  if(a.id==='keith'){const sweep=box(head,-.06,.30,-.04,.37,.105,.30,hair);sweep.rotation.z=-.12;box(head,.12,.27,-.15,.15,.10,.14,hair)}
  if(a.id==='justus'){const sweep=box(head,.015,.298,-.035,.42,.095,.31,hair);sweep.rotation.z=.09;box(head,-.13,.235,-.19,.15,.055,.08,hair);for(const x of [-.11,.11]){box(head,x,.075,-.24,.158,.018,.027,'#ad935f');box(head,x,.015,-.24,.158,.015,.027,'#ad935f');box(head,x-.075,.045,-.24,.014,.065,.021,'#ad935f');box(head,x+.075,.045,-.24,.014,.065,.021,'#ad935f')}box(head,0,.062,-.243,.063,.015,.024,'#ad935f')}
+ if(a.id==='atlas'){const sweep=box(head,-.045,.30,-.035,.40,.095,.31,'#666664');sweep.rotation.z=-.10;for(const x of [-.11,.11]){box(head,x,.115,-.24,.17,.021,.02,'#252b2e');box(head,x,.029,-.24,.17,.021,.02,'#252b2e');box(head,x-.079,.071,-.24,.02,.077,.02,'#252b2e');box(head,x+.079,.071,-.24,.02,.077,.02,'#252b2e')}box(head,0,.083,-.254,.067,.016,.021,'#252b2e')}
  if(a.id==='iris'){for(const x of [-.20,.20])box(head,x,.05,.05,.115,.35,.37,hair);box(head,-.09,.19,-.165,.24,.075,.10,hair)}
  if(a.id==='themis'){sphere(head,0,.39,.12,.14,hair,.91);box(head,0,.29,.13,.23,.12,.26,hair);box(head,-.1,.19,-.16,.23,.09,.08,hair)}
  if(a.id==='chronos'){box(head,-.10,.295,-.06,.25,.13,.31,hair);box(head,.17,.22,-.06,.12,.095,.30,hair);box(head,.048,.306,-.08,.018,.013,.24,'#736051')}
@@ -554,10 +581,10 @@ export function makeOffice(host,{onSelect,getAgents,labels,onAreaChange=()=>{},o
  renderer.domElement.addEventListener('webglcontextlost',lost);
 
  const overview=new THREE.OrthographicCamera(-18,18,14,-14,.1,150),perspective=new THREE.PerspectiveCamera(74,1,.035,150);let camera=overview;
- const overviewHome=[38,31,42],overviewFocus=[5.1,.25,4.35];camera.position.set(...overviewHome);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(...overviewFocus);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=5.5;controls.maxDistance=95;controls.minZoom=.65;controls.maxZoom=5.5;controls.maxPolarAngle=Math.PI/2.25;controls.minPolarAngle=.36;controls.enablePan=true;controls.update();
+ const overviewHome=[41,33,45],overviewFocus=[7.4,.25,3.8];camera.position.set(...overviewHome);const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(...overviewFocus);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=5.5;controls.maxDistance=95;controls.minZoom=.65;controls.maxZoom=5.5;controls.maxPolarAngle=Math.PI/2.25;controls.minPolarAngle=.36;controls.enablePan=true;controls.update();
  const quality=createQuality(renderer,scene,camera,requested);renderer.shadowMap.needsUpdate=true;host.dataset.graphicsMode=quality.mode;host.dataset.webgl='2';onGraphicsReady(quality.mode);
- const ambient=new THREE.HemisphereLight('#fff1d8','#6e6956',1.2);scene.add(ambient);const sun=new THREE.DirectionalLight('#ffe3ab',2.1);sun.position.set(1,18,13);sun.castShadow=true;sun.shadow.mapSize.set(quality.mode==='performance'?512:2048,quality.mode==='performance'?512:2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,near:.1,far:68});sun.shadow.bias=-.00018;sun.shadow.normalBias=.028;sun.shadow.radius=3;scene.add(sun);const fill=new THREE.DirectionalLight('#d0e3ff',.75);fill.position.set(9,8,-7);scene.add(fill);
- const desks=buildRoom(room);function updateClock(){desks.clock()}updateClock();const samurai=buildSamurai(room);contactShadow(samurai.base,.85,.70,0,0,.30);const chars={};AGENTS.filter(a=>!a.companion).forEach((a,i)=>{let model=person(room,a),d=desks[a.id];model.base.position.copy(d.seat);contactShadow(model.base,.82,.65,0,0,.30);chars[a.id]={...model,d,agent:a,status:null,sitting:false,path:[],social:null,socialKey:''}});
+ const ambient=new THREE.HemisphereLight('#fff1d8','#6e6956',1.2);scene.add(ambient);const sun=new THREE.DirectionalLight('#ffe3ab',2.1);sun.position.set(1,18,13);sun.castShadow=true;sun.shadow.mapSize.set(quality.mode==='performance'?512:2048,quality.mode==='performance'?512:2048);Object.assign(sun.shadow.camera,{left:-31,right:36,top:36,bottom:-36,near:.1,far:68});sun.shadow.bias=-.00018;sun.shadow.normalBias=.028;sun.shadow.radius=3;scene.add(sun);const fill=new THREE.DirectionalLight('#d0e3ff',.75);fill.position.set(9,8,-7);scene.add(fill);
+ const desks=buildRoom(room);desks.atlas={seat:vector(...ATLAS_SEAT),exit:vector(...ATLAS_ENTRY),yaw:0};function updateClock(){desks.clock()}updateClock();const samurai=buildSamurai(room);contactShadow(samurai.base,.85,.70,0,0,.30);const chars={};AGENTS.filter(a=>!a.companion).forEach((a,i)=>{let model=person(room,a),d=desks[a.id];model.base.position.copy(d.seat);contactShadow(model.base,.82,.65,0,0,.30);chars[a.id]={...model,d,agent:a,status:null,sitting:false,path:[],social:null,socialKey:''}});
  const justusInfo=AGENTS.find(a=>a.id==='justus'),justus={...justusDrone(room,justusInfo),agent:justusInfo,sitting:false};const justusHome=vector(...JUSTUS_RECEPTION);justus.base.position.copy(justusHome);contactShadow(justus.base,.72,.56,0,0,.22);justus.base.rotation.y=Math.PI;let companionOn=false,companionPath=[],companionClock=0;
  const owner=person(room,{id:'keith',name:'Atty. Keith',color:'#233a50',skin:'#d8a780'});owner.base.position.set(1.92,0,-4.63);contactShadow(owner.base,.85,.65,0,0,.30);owner.base.rotation.y=Math.PI;const ownerArmor=tacticalArmor(owner);ownerArmor.visible(false);const gear=makeArcadeGear(owner);
  const bow=group(owner.arms[0],-.02,-.32,-.15);const bowPts=[[-.02,-.46,0],[.12,-.28,0],[.18,0,0],[.12,.28,0],[-.02,.46,0]].map(p=>new Vector3(...p));const bowCurve=new THREE.CatmullRomCurve3(bowPts);bow.add(new Mesh(new THREE.TubeGeometry(bowCurve,18,.027,6,false),mat('#c4a069')));box(bow,-.02,0,0,.08,.15,.065,'#4a4e49');const bowString=new THREE.Line(new THREE.BufferGeometry().setFromPoints([bowPts[0],bowPts[4]]),new THREE.LineBasicMaterial({color:'#e3d6b0'}));bow.add(bowString);const arrowGlow=box(bow,.065,0,-.11,.035,.035,.32,'#9dd5c4');arrowGlow.material=new THREE.MeshBasicMaterial({color:'#9ce7c3'});bow.visible=false;
@@ -577,9 +604,10 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set(),robotKe
  function goToLounge(){const ok=walkTo(LOUNGE_ENTRY);focusExtension(1.8,8.35,1.9);return ok}
  function goToBathroom(){const ok=walkTo(BATH_ENTRY);focusExtension(-4.9,8.5,2.4);return ok}
  function goToGallery(){const ok=walkTo(GALLERY_ENTRY);focusExtension(.05,13.7,2.2);return ok}
+ function goToAtlas(){const ok=walkTo(ATLAS_ENTRY);focusExtension(ATLAS_SEAT[0]-.4,-2.9,2.9);return ok}
  function goToRange(){return walkTo(RANGE_ENTRY)}
  function goToOffice(){return walkTo(OFFICE_ENTRY)}
- host.dataset.area='office';host.dataset.officeModel='executive-gallery-v3';host.dataset.camera='orthographic';host.dataset.quality=quality.mode==='high'?'pbr-bloom':'pbr-performance';
+ host.dataset.area='office';host.dataset.officeModel='atlas-newsroom-v4';host.dataset.camera='orthographic';host.dataset.quality=quality.mode==='high'?'pbr-bloom':'pbr-performance';
  host.dataset.view='overview';
  function goToDesk(){ownerPath=routeToDesk(owner.base.position,desks.keith);ownerDesk=ownerPath.length>0||owner.base.position.distanceTo(ownerGoal)<.08;if(!firstPerson){camera.position.set(...overviewHome);controls.target.set(...overviewFocus);camera.zoom=1;camera.updateProjectionMatrix();controls.update()}}
  function walkOwner(){ownerDesk=false;ownerPath=[];if(ownerSitting){owner.base.position.copy(desks.keith.exit);owner.base.rotation.y=Math.PI}ownerSitting=false}
@@ -597,7 +625,7 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set(),robotKe
   const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);if(area==='range'){const chessItem=ray.intersectObjects(rangeWing.chessSet.picks,false)[0];if(chessItem?.object.userData.chessSquare){onChessSquare(chessItem.object.userData.chessSquare);return}const item=ray.intersectObjects(rangeWing.equipmentPickables,false)[0];if(item?.object.userData.gearKind){onGearSelect(item.object.userData.gearKind);return}}if(ray.intersectObject(desks.media.pick,false).length){mediaMode=mediaMode==='game'?'tv':'game';return}const hit=ray.intersectObjects(pickables,false)[0];if(hit?.object.userData.agentId)onSelect(hit.object.userData.agentId)}
  function cancelLook(){dragPoint=null;clickStart=null}
  renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',moveLook);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',cancelLook);
- function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);quality.resize(w,h);const aspect=w/h,half=Math.max(13.5,19.2/aspect);overview.left=-half*aspect;overview.right=half*aspect;overview.top=half;overview.bottom=-half;overview.updateProjectionMatrix();perspective.aspect=aspect;perspective.updateProjectionMatrix()}const ro=new ResizeObserver(resize);ro.observe(host);resize();
+ function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);quality.resize(w,h);const aspect=w/h,half=Math.max(14.1,21.3/aspect);overview.left=-half*aspect;overview.right=half*aspect;overview.top=half;overview.bottom=-half;overview.updateProjectionMatrix();perspective.aspect=aspect;perspective.updateProjectionMatrix()}const ro=new ResizeObserver(resize);ro.observe(host);resize();
  function setLighting(mode){lightMode=mode;let hr=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Manila',hour:'numeric',hourCycle:'h23'}).format(new Date()));let v=mode==='auto'?(hr<6||hr>=19?'night':hr>=17?'evening':'day'):mode;const signature=v+'-'+area;if(signature===lastLighting)return;lastLighting=signature;if(v!=='basement')desks.setSky(v);if(v==='basement'){ambient.intensity=1.35;sun.intensity=1.50;sun.color.set('#f5deb3');fill.intensity=1.75}else if(v==='day'){ambient.intensity=1.20;sun.intensity=2.10;sun.color.set('#ffe3ab');fill.intensity=.75}else if(v==='evening'){ambient.intensity=1.05;sun.intensity=1.65;sun.color.set('#ffc18b');fill.intensity=.65}else{ambient.intensity=.75;sun.intensity=.65;sun.color.set('#b8c9ed');fill.intensity=.85}if(area==='range'){ambient.intensity*=.78;sun.intensity*=.67;fill.intensity*=.90}host.parentElement.dataset.light=v}
  function seat(c,status,time){c.mug.visible=false;c.book.visible=false;c.controller.visible=false;const isWorking=status==='working';c.sitting=true;c.body.position.y=-.11;c.body.rotation.y=0;c.base.rotation.y=c.d.yaw??0;for(let i=0;i<2;i++){c.legs[i].rotation.x=-Math.PI/2.45;c.arms[i].rotation.x=-(isWorking?1.00+Math.sin(time*12+i*2)*.10:.5)}c.head.rotation.x=isWorking?.11:0;c.halo.visible=c.agent.id===selected}
  function stand(c,moving,time){c.mug.visible=false;c.book.visible=false;c.controller.visible=false;c.sitting=false;c.body.position.y=moving?Math.abs(Math.sin(time*8))*.035:0;c.body.rotation.y=0;c.head.rotation.x=0;for(let i=0;i<2;i++){const s=moving?Math.sin(time*9+i*Math.PI)*.48:0;c.legs[i].rotation.x=s;c.arms[i].rotation.x=-s*.75;c.arms[i].rotation.z=0}c.halo.visible=c.agent.id===selected}
@@ -610,7 +638,7 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set(),robotKe
  }
  let prev=performance.now(),last=0,lastArcadeTick=0,doorStates=doors.map(()=>({progress:0,hold:0})),doorProgress=doors.map(()=>0);const tmp=new Vector3();let socialEpoch='',socialRoster='',socialPlan={},idleElapsed=0,lastShadow='',shadowAt=0;function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.06);prev=now;const t=now/1000;const positions=[owner.base.position,justus.base.position,samurai.base.position,...Object.values(chars).map(c=>c.base.position)];doorStates=advanceDoors(doorStates,positions.map(p=>[p.x,p.z]),dt);doorProgress=doorStates.map(d=>d.progress);desks.setDoor(doorProgress);if(firstPerson)updateFirstCamera();else controls.update();if(now-last>1000){setLighting(lightMode);updateClock();last=now};const allStates=getAgents(),states=allStates.filter(a=>!a.companion);if(motion)idleElapsed+=dt;const cycle=Math.floor(idleElapsed/DESK_CYCLE_SECONDS),phase=idleElapsed%DESK_CYCLE_SECONDS>=DESK_PERIOD_SECONDS?'break':'desk',epoch=cycle+phase,roster=states.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id).join(',');if(epoch!==socialEpoch||roster!==socialRoster){socialEpoch=epoch;socialRoster=roster;socialPlan=planDeskFirst(states,idleElapsed)}for(const a of states){const c=chars[a.id];if(!c)continue;let s=a.status;
   if(c.status!==s){c.status=s;c.path=[];c.social=null;c.socialKey=''}
-  const act=motion?socialPlan[a.id]:null;const wantsBreak=!!act&&(s==='idle'||s==='completed');
+  const act=motion&&!a.deskOnly?socialPlan[a.id]:null;const wantsBreak=!!act&&(s==='idle'||s==='completed');
   const key=wantsBreak?'break:'+act.kind+act.x+act.z:'desk';
   if(c.socialKey!==key){c.socialKey=key;c.social=wantsBreak?act:null;c.path=wantsBreak?routeSocial(c,act):routeToDesk(c.base.position,c.d)}
   if(!motion){c.base.position.copy(c.d.seat);seat(c,s,0)}
@@ -620,7 +648,7 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set(),robotKe
   const el=labels()[a.id];if(el){el.dataset.activity=(motion&&c.social&&['idle','completed'].includes(s)&&!c.path.length&&Math.hypot(c.base.position.x-c.social.x,c.base.position.z-c.social.z)<.2)?c.social.label:'';tmp.copy(c.base.position);tmp.y=c.sitting?1.65:1.83;tmp.project(camera);const w=host.clientWidth,h=host.clientHeight;el.style.transform='translate('+((tmp.x+1)*.5*w)+'px,'+((1-tmp.y)*.5*h)+'px) translate(-50%,-100%)';el.style.display=(tmp.z<1&&tmp.x>=-1&&tmp.x<=1&&tmp.y>=-1&&tmp.y<=1)?'flex':'none'}
  }
  const ownerMoving=keys.size>0||ownerPath.length>0;
- if(keys.size){const [dx,dz]=walkingVector(keys,firstYaw,firstPerson);if(dx||dz){const v=new Vector3(dx,0,dz);const pos=owner.base.position.clone().addScaledVector(v,dt*2.4);pos.x=THREE.MathUtils.clamp(pos.x,-6.4,RANGE_OFFSET+6.4);pos.z=THREE.MathUtils.clamp(pos.z,-4.8,EXT_FRONT-.32);const avatarPoints=[justus,samurai,...Object.values(chars)].map(c=>[c.base.position.x,c.base.position.z]);const stop=(x,z)=>manualBlocked(x,z,doorProgress,avatarPoints,.20);if(!stop(pos.x,pos.z))owner.base.position.copy(pos);else{if(!stop(pos.x,owner.base.position.z))owner.base.position.x=pos.x;if(!stop(owner.base.position.x,pos.z))owner.base.position.z=pos.z}owner.base.rotation.y=firstPerson?firstYaw:Math.atan2(-v.x,-v.z)}}
+ if(keys.size){const [dx,dz]=walkingVector(keys,firstYaw,firstPerson);if(dx||dz){const v=new Vector3(dx,0,dz);const pos=owner.base.position.clone().addScaledVector(v,dt*2.4);pos.x=THREE.MathUtils.clamp(pos.x,-6.4,RANGE_OFFSET+RANGE_RIGHT-.25);pos.z=THREE.MathUtils.clamp(pos.z,-4.8,EXT_FRONT-.32);const avatarPoints=[justus,samurai,...Object.values(chars)].map(c=>[c.base.position.x,c.base.position.z]);const stop=(x,z)=>manualBlocked(x,z,doorProgress,avatarPoints,.20);if(!stop(pos.x,pos.z))owner.base.position.copy(pos);else{if(!stop(pos.x,owner.base.position.z))owner.base.position.x=pos.x;if(!stop(owner.base.position.x,pos.z))owner.base.position.z=pos.z}owner.base.rotation.y=firstPerson?firstYaw:Math.atan2(-v.x,-v.z)}}
  else if(ownerPath.length){const dst=ownerPath[0],v=dst.clone().sub(owner.base.position),len=v.length();if(len<.06){if(routeStepClear(dst.x,dst.z,doorProgress)){owner.base.position.copy(dst);ownerPath.shift()}}else{owner.base.rotation.y=Math.atan2(-v.x,-v.z);if(firstPerson)firstYaw=owner.base.rotation.y;const next=owner.base.position.clone().addScaledVector(v,Math.min(dt*1.85/len,1));if(routeStepClear(next.x,next.z,doorProgress))owner.base.position.copy(next)}}
  if(ownerDesk&&!ownerPath.length&&owner.base.position.distanceTo(ownerGoal)<.10){if(!ownerSitting&&firstPerson)firstYaw=desks.keith.yaw;ownerSitting=true;owner.base.position.copy(ownerGoal);owner.base.rotation.y=desks.keith.yaw;owner.body.position.y=-.11;owner.legs.forEach(l=>l.rotation.x=-Math.PI/2.45);owner.arms.forEach(a=>a.rotation.x=-.55)}else{ownerSitting=false;owner.body.position.y=ownerMoving?Math.abs(Math.sin(t*8))*.035:0;owner.legs.forEach((l,i)=>l.rotation.x=ownerMoving?Math.sin(t*9+i*Math.PI)*.48:0);owner.arms.forEach((a,i)=>a.rotation.x=ownerMoving?-Math.sin(t*9+i*Math.PI)*.35:0)}
 
@@ -660,7 +688,7 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set(),robotKe
  }else{companionPath=[];justus.animate(t,false,motion,selected==='justus')}
  const atReception=jpos.distanceTo(justusHome)<.08;
  const jEl=labels().justus;if(jEl){jEl.dataset.activity=companionOn?(motion?'Hovering nearby · simulated':'Hovering in place · simulated'):(atReception?'At reception · simulated':'Returning to reception · simulated');tmp.copy(jpos);tmp.y=justus.body.position.y+.48;tmp.project(camera);jEl.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';jEl.style.display=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
- host.dataset.ownerPosition=opos.x.toFixed(2)+','+opos.z.toFixed(2);host.dataset.ownerWalking=ownerPath.length?'yes':'no';host.dataset.justusAvatar='floating-drone';host.dataset.justusLocation=atReception?'reception':companionOn?'following':'returning';host.dataset.justusHoverHeight=justus.body.position.y.toFixed(2);host.dataset.justusArea=roomAt(jpos.x,jpos.z);host.dataset.justusDistance=jpos.distanceTo(opos).toFixed(2);
+ host.dataset.atlasPosition=chars.atlas.base.position.x.toFixed(2)+','+chars.atlas.base.position.z.toFixed(2);host.dataset.ownerPosition=opos.x.toFixed(2)+','+opos.z.toFixed(2);host.dataset.ownerWalking=ownerPath.length?'yes':'no';host.dataset.justusAvatar='floating-drone';host.dataset.justusLocation=atReception?'reception':companionOn?'following':'returning';host.dataset.justusHoverHeight=justus.body.position.y.toFixed(2);host.dataset.justusArea=roomAt(jpos.x,jpos.z);host.dataset.justusDistance=jpos.distanceTo(opos).toFixed(2);
  if(bow.visible&&!ownerMoving){owner.arms[0].rotation.x=-.72;owner.arms[0].rotation.z=-.13}else owner.arms[0].rotation.z=0;const newArea=roomAt(owner.base.position.x,owner.base.position.z);if(newArea!==area){area=newArea;host.dataset.area=area;onAreaChange(area)}gear.advance(area==='range'?now:Infinity);const fxOn=ribbons.advance(area==='range'?now:Infinity);host.dataset.arcadeEffect=fxOn?'active':'idle';if(area==='range'&&gear.kind()&&!ownerMoving){owner.arms[1].rotation.x=-.70;}const tokenPosition=rangeWing.updateArcade(dt,area==='range');if(area==='range'&&now-lastArcadeTick>60){onArcadeTick(tokenPosition);lastArcadeTick=now}if(firstPerson)updateFirstCamera();const oel=labels().owner;if(oel){tmp.copy(owner.base.position);tmp.y=ownerSitting?1.65:1.83;tmp.project(camera);oel.style.transform='translate('+((tmp.x+1)*.5*host.clientWidth)+'px,'+((1-tmp.y)*.5*host.clientHeight)+'px) translate(-50%,-100%)';oel.style.display=!firstPerson&&tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1?'flex':'none'}
  const gamer=Object.values(chars).some(c=>c.social?.kind==='game'&&c.sitting&&!c.path.length);desks.media.drawMedia(t,gamer,mediaMode);
  const signature=shadowSignature(positions,doorProgress,lastLighting+'|'+firstPerson,ownerSitting+'|'+motion+'|'+Object.values(chars).map(c=>c.sitting+':'+c.status).join(','));
@@ -670,5 +698,5 @@ let ownerDesk=false,ownerPath=[],ownerSitting=false;const keys=new Set(),robotKe
  quality.render(camera)}raf=requestAnimationFrame(loop);
  function zoom(f){if(camera.isOrthographicCamera){camera.zoom=THREE.MathUtils.clamp(camera.zoom/f,controls.minZoom,controls.maxZoom);camera.updateProjectionMatrix()}else camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update()}
  function rotate(v){const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(new Vector3(0,1,0),v);camera.position.copy(controls.target).add(off);controls.update()}
- return {zoom,rotate,setCompanion:v=>{companionOn=!!v;companionClock=0;companionPath=[]},setArmor:v=>ownerArmor.visible(!!v),setBow:v=>{bow.visible=!!v},setGear:k=>gear.select(k),getToken:()=>rangeWing.tokenPos(),setMatch:match=>rangeWing.updateScore(match),setChess:state=>rangeWing.chessSet.update(state),focusChess(){if(firstPerson)return;const x=RANGE_OFFSET-4.65;controls.minDistance=2.0;controls.target.set(x,.62,3.45);camera.position.set(x+.92,3.10,4.78);camera.zoom=5;camera.updateProjectionMatrix();controls.update()},arcadeHit:(hit,style,mode)=>{rangeWing.celebrate(hit,style);if(['handgun','rifle','heavy','precision','bow'].includes(style)){owner.base.updateMatrixWorld(true);const start=owner.base.position.clone();start.y=1.03;const destination=rangeWing.arcadeEndpoint(hit);ribbons.play(start,destination,style,mode)}},rotateDisplay:step=>rangeWing.rotateDisplay(step),moveDrone:(axis,step)=>rangeWing.moveDrone(axis,step),resetDrone:()=>rangeWing.resetDrone(),focusDisplay(kind){if(firstPerson)return;controls.minDistance=5.5;const loc=kind==='range'?[RANGE_OFFSET-4.65,1.7,-3.5]:kind==='turret'?[RANGE_OFFSET+3.65,1.8,2.36]:kind==='rack'?[RANGE_OFFSET+4.88,1.9,-1.55]:[RANGE_OFFSET,1.8,1.15];controls.target.set(...loc);camera.position.set(loc[0]+5,loc[1]+4,loc[2]+6);camera.zoom=3;camera.updateProjectionMatrix();controls.update()},costumeEffect:mode=>area==='range'&&gear.pulse(mode),inspectCostume(){if(firstPerson)return false;controls.minDistance=5.5;controls.target.set(owner.base.position.x,.85,owner.base.position.z);camera.position.set(owner.base.position.x+4.4,3.3,owner.base.position.z+4.4);camera.zoom=3;camera.updateProjectionMatrix();controls.update();return true},setRobotPilot,dockRobot,focusRobot,goToDesk,walkOwner,goToLounge,goToBathroom,goToGallery,toggleMedia:()=>{mediaMode=mediaMode==='game'?'tv':'game';return mediaMode},setFirstPerson,setMoveKey,goToRange,goToOffice,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{controls.minDistance=5.5;camera.position.set(...overviewHome);controls.target.set(...overviewFocus);camera.zoom=1;camera.updateProjectionMatrix();controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);renderer.domElement.removeEventListener('webglcontextlost',lost);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});quality.dispose();renderer.dispose();renderer.domElement.remove()}};
+ return {zoom,rotate,setCompanion:v=>{companionOn=!!v;companionClock=0;companionPath=[]},setArmor:v=>ownerArmor.visible(!!v),setBow:v=>{bow.visible=!!v},setGear:k=>gear.select(k),getToken:()=>rangeWing.tokenPos(),setMatch:match=>rangeWing.updateScore(match),setChess:state=>rangeWing.chessSet.update(state),focusChess(){if(firstPerson)return;const x=RANGE_OFFSET-4.65;controls.minDistance=2.0;controls.target.set(x,.62,3.45);camera.position.set(x+.92,3.10,4.78);camera.zoom=5;camera.updateProjectionMatrix();controls.update()},arcadeHit:(hit,style,mode)=>{rangeWing.celebrate(hit,style);if(['handgun','rifle','heavy','precision','bow'].includes(style)){owner.base.updateMatrixWorld(true);const start=owner.base.position.clone();start.y=1.03;const destination=rangeWing.arcadeEndpoint(hit);ribbons.play(start,destination,style,mode)}},rotateDisplay:step=>rangeWing.rotateDisplay(step),moveDrone:(axis,step)=>rangeWing.moveDrone(axis,step),resetDrone:()=>rangeWing.resetDrone(),focusDisplay(kind){if(firstPerson)return;controls.minDistance=5.5;const loc=kind==='range'?[RANGE_OFFSET-4.65,1.7,-3.5]:kind==='turret'?[RANGE_OFFSET+3.65,1.8,2.36]:kind==='rack'?[RANGE_OFFSET+4.88,1.9,-1.55]:[RANGE_OFFSET,1.8,1.15];controls.target.set(...loc);camera.position.set(loc[0]+5,loc[1]+4,loc[2]+6);camera.zoom=3;camera.updateProjectionMatrix();controls.update()},costumeEffect:mode=>area==='range'&&gear.pulse(mode),inspectCostume(){if(firstPerson)return false;controls.minDistance=5.5;controls.target.set(owner.base.position.x,.85,owner.base.position.z);camera.position.set(owner.base.position.x+4.4,3.3,owner.base.position.z+4.4);camera.zoom=3;camera.updateProjectionMatrix();controls.update();return true},setRobotPilot,dockRobot,focusRobot,goToDesk,walkOwner,goToLounge,goToBathroom,goToGallery,goToAtlas,toggleMedia:()=>{mediaMode=mediaMode==='game'?'tv':'game';return mediaMode},setFirstPerson,setMoveKey,goToRange,goToOffice,reset(){if(firstPerson){firstYaw=owner.base.rotation.y;firstPitch=0;updateFirstCamera()}else{controls.minDistance=5.5;camera.position.set(...overviewHome);controls.target.set(...overviewFocus);camera.zoom=1;camera.updateProjectionMatrix();controls.update()}},setLighting,setMotion(v){motion=v;for(const c of Object.values(chars)){c.status=null;c.path=[];c.social=null;c.socialKey=''}},setSelected(v){selected=v},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);controls.dispose();renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointermove',moveLook);renderer.domElement.removeEventListener('pointercancel',cancelLook);renderer.domElement.removeEventListener('webglcontextlost',lost);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose()});quality.dispose();renderer.dispose();renderer.domElement.remove()}};
 }

@@ -9,7 +9,7 @@ export const IDLE_ACTIVITIES={
  game:{kind:'game',...GAME_SEAT,label:'Playing video game · simulated'}
 };
 export function planIdle(agents,epoch=0){
- const idle=agents.filter(a=>a.status==='idle'||a.status==='completed').map(a=>a.id);
+ const idle=agents.filter(a=>!a.deskOnly&&(a.status==='idle'||a.status==='completed')).map(a=>a.id);
  if(!idle.length)return {};
  const shift=((epoch%idle.length)+idle.length)%idle.length;
  const ordered=idle.slice(shift).concat(idle.slice(0,shift));
@@ -27,7 +27,7 @@ export const DESK_PERIOD_SECONDS=78;
 export function planDeskFirst(agents,elapsed=0){
  const clock=Math.max(0,elapsed),epoch=Math.floor(clock/DESK_CYCLE_SECONDS);
  if(clock%DESK_CYCLE_SECONDS<DESK_PERIOD_SECONDS)return {};
- const idle=agents.filter(a=>a.status==='idle'||a.status==='completed');
+ const idle=agents.filter(a=>!a.deskOnly&&(a.status==='idle'||a.status==='completed'));
  if(!idle.length)return {};
  const offset=(epoch*2)%idle.length;
  const group=idle.slice(offset).concat(idle.slice(0,offset)).slice(0,2);

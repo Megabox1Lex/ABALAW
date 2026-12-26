@@ -41,7 +41,7 @@ function mediaScreen(parent){
   }else{
    const bg=ctx.createLinearGradient(0,0,0,540);bg.addColorStop(0,'#345b81');bg.addColorStop(.7,'#c8aa83');bg.addColorStop(1,'#7e8f79');ctx.fillStyle=bg;ctx.fillRect(0,0,960,540);ctx.beginPath();ctx.arc(730,130,44,0,2*Math.PI);ctx.fillStyle='#f7d9a0';ctx.fill();
    for(let layer=0;layer<4;layer++){ctx.beginPath();ctx.moveTo(0,540);for(let x=0;x<=960;x+=8)ctx.lineTo(x,210+layer*65+40*Math.sin(x/(91-layer*10)+layer*2)+18*Math.cos(x/64+layer));ctx.lineTo(960,540);ctx.closePath();ctx.fillStyle=['#8e9f95','#69867a','#486d62','#2c5049'][layer];ctx.fill()}
-   ctx.fillStyle='rgba(12,31,38,.75)';ctx.fillRect(0,448,960,92);ctx.fillStyle='#f1dfbf';ctx.font='32px Georgia';ctx.textAlign='left';ctx.fillText('A moment to breathe',35,489);ctx.font='18px sans-serif';ctx.fillText('TEAM LEX  •  EXECUTIVE LOUNGE',35,519);
+   ctx.fillStyle='rgba(12,31,38,.75)';ctx.fillRect(0,448,960,92);ctx.fillStyle='#f1dfbf';ctx.font='32px Georgia';ctx.textAlign='left';ctx.fillText('A moment to breathe',35,489);ctx.font='18px sans-serif';ctx.fillText('ABALAW  •  EXECUTIVE LOUNGE',35,519);
   }frame.map.needsUpdate=true;
  }
  draw(0,false,'tv');return {draw,pick:frame.mesh};
