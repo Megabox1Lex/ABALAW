@@ -29,6 +29,9 @@ export const partitions=[
  wall(-6.90,FRONT_EDGE,-6.90,BATH_FRONT,true),
  wall(-6.90,BATH_FRONT,-6.90,EXT_FRONT),
  wall(-6.90,BATH_FRONT,-2.85,BATH_FRONT,true),
+ // Frameless full-height lounge/gallery divider with a wide automatic entrance.
+ wall(-2.85,BATH_FRONT,-.85,BATH_FRONT),
+ wall(1.55,BATH_FRONT,RANGE_PORTAL.x,BATH_FRONT),
  wall(-6.90,EXT_FRONT,RANGE_PORTAL.x,EXT_FRONT),
  wall(RANGE_PORTAL.x,FRONT_EDGE,RANGE_PORTAL.x,EXT_FRONT),
  wall(-2.85,FRONT_EDGE,-2.85,6.80,true),
@@ -49,6 +52,7 @@ export const doors=[
  {id:'main',label:'',x:-6.91,z:3.72,axis:'z',halfWidth:.74,height:2.27,exterior:true},
  {id:'range-entry',label:'RANGE WING',x:RANGE_PORTAL.x,z:RANGE_PORTAL.z,axis:'z',halfWidth:RANGE_PORTAL.halfWidth,height:2.42,decorativeMetal:true},
  {id:'lounge',label:'EXECUTIVE LOUNGE',x:.40,z:FRONT_EDGE,axis:'x',halfWidth:1.35,height:2.42},
+ {id:'gallery',label:'EXECUTIVE GALLERY',x:.35,z:BATH_FRONT,axis:'x',halfWidth:1.20,height:2.42},
  {id:'bathroom',label:'PRIVATE BATH',x:-2.85,z:7.65,axis:'z',halfWidth:.85,height:2.42,privacy:true},
  {id:'shower',label:'',x:-5.48,z:9.35,axis:'x',halfWidth:.80,height:2.42},
  {id:'command-room',label:'COMMAND ROOM',x:RANGE_OFFSET+2.14,z:-1.72,axis:'x',halfWidth:.96,height:2.42},

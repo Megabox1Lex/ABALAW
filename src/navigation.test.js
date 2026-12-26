@@ -79,3 +79,14 @@ test('gallery dining furniture has collision with continuous circulation on both
  valid(GALLERY_ENTRY,[-4.55,14]);valid(GALLERY_ENTRY,[4.55,14]);
  valid([-4.55,14],[0,16.05]);valid([0,16.05],[4.55,14]);
 });
+
+test('automatic lounge-gallery divider permits entry only through its sliding door',()=>{
+ const i=doors.findIndex(d=>d.id==='gallery'),d=doors[i];
+ assert.ok(d);assert.equal(d.z,BATH_FRONT);assert.ok(blocked(-1.8,BATH_FRONT));assert.ok(blocked(3.8,BATH_FRONT));
+ assert.ok(!blocked(d.x,d.z));assert.ok(doorsBlocked(d.x,d.z,doors.map(()=>0)));
+ assert.ok(!doorsBlocked(d.x,d.z,doors.map(()=>1)));
+ const ready=advanceDoors(doors.map(()=>({progress:0,hold:0})),[[d.x,d.z-.6]],1);
+ assert.equal(ready[i].progress,1);assert.ok(routeStepClear(d.x,d.z,ready.map(s=>s.progress)));
+ valid(LOUNGE_ENTRY,GALLERY_ENTRY);valid(GALLERY_ENTRY,LOUNGE_ENTRY);
+ assert.ok(!segmentClear([3.8,BATH_FRONT-.6],[3.8,BATH_FRONT+.6]));
+});
