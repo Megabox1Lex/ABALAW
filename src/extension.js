@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {finishedBox,finishedCylinder,batchBoxes,flutedPanels,finish} from './procedural.js';
 import {EXT_FRONT,BATH_FRONT,DINING_CENTER,DINING_CHAIRS} from './extension-layout.js';
 import {LAST_SUPPER_IMAGE,LAST_SUPPER_ASPECT} from './last-supper.js';
+import {GLOBE_TEXTURE} from './world-globe-texture.js';
+import {globeFrame} from './globe-motion.js';
 
 function flatPicture(parent,canvas,x,y,z,w,h,ry=0,emission=false){
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
@@ -148,17 +150,21 @@ export function buildExtension(p,api){
   for(const z of [-.42,.42]){finishedBox(dining,x,.31,z,.15,.58,.15,'#553e31','walnut',.025);finishedBox(dining,x,.09,z,.17,.12,.17,'#b49b67','metal',.014);}
   finishedBox(dining,x,.20,0,.15,.085,.88,'#503b30','walnut',.014);
  }
- // Inlaid narrow runner, three low decorative vessels and a restrained arrangement.
+ // The gallery's statement centerpiece: a floating illuminated globe over a bronze pedestal.
  finishedBox(dining,0,.892,0,5.33,.016,.28,'#d4c3a2','fabric',.007);
- for(const x of [-1.77,1.77]){
-  cyl(dining,x,.918,0,.09,.14,.045,'#b69b60',24);
-  cyl(dining,x,1.015,0,.039,.026,.18,'#b5a076',18);
-  const candle=cyl(dining,x,1.14,0,.041,.041,.13,'#f4e9d0',20);
+ const pedestal=group(dining,0,0,0);pedestal.name='Levitating world globe centerpiece';
+ cyl(pedestal,0,.932,0,.31,.37,.09,'#493c31',48);cyl(pedestal,0,.988,0,.30,.31,.035,'#b69b60',48);
+ const disk=new THREE.Mesh(new THREE.CircleGeometry(.255,48),new THREE.MeshBasicMaterial({color:'#2f6d76'}));disk.rotation.x=-Math.PI/2;disk.position.y=1.008;pedestal.add(disk);
+ for(const [radius,y,opacity] of [[.275,1.019,.73],[.222,1.077,.41]]){
+  const glow=new THREE.Mesh(new THREE.TorusGeometry(radius,.010,8,64),new THREE.MeshBasicMaterial({color:'#a4ebd8',transparent:true,opacity,depthWrite:false}));glow.rotation.x=Math.PI/2;glow.position.y=y;pedestal.add(glow);
  }
- finishedBox(dining,0,.918,0,.65,.055,.23,'#c5ae7a','metal',.028);
- for(const [x,z,r] of [[-.19,.035,.07],[0,-.055,.085],[.19,.035,.07]]){const vase=cyl(dining,x,1.03,z,r*.63,r,.21,'#dcd0b4',24);vase.material=new THREE.MeshStandardMaterial({color:'#b0c6bd',metalness:.22,roughness:.24});
-  for(let j=0;j<3;j++){const stem=box(dining,x+(j-1)*.012,1.19,z,.009,.17+j*.02,.009,'#456e55');stem.rotation.z=(j-1)*.3;sphere(dining,x+(j-1)*.054,1.27+j*.024,z,.034,'#d8c198');}
- }
+ const levitation=group(pedestal,0,1.49,0),tilt=group(levitation);tilt.rotation.z=-23.4*Math.PI/180;
+ const globeMap=new THREE.TextureLoader().load(GLOBE_TEXTURE);globeMap.colorSpace=THREE.SRGBColorSpace;globeMap.anisotropy=4;
+ const globe=new THREE.Mesh(new THREE.SphereGeometry(.39,40,28),new THREE.MeshStandardMaterial({map:globeMap,emissiveMap:globeMap,emissive:'#ffffff',emissiveIntensity:.34,metalness:.19,roughness:.40}));
+ globe.name='Floating spinning Earth';globe.castShadow=true;globe.receiveShadow=true;tilt.add(globe);
+ const airyRim=new THREE.Mesh(new THREE.SphereGeometry(.398,40,28),new THREE.MeshBasicMaterial({color:'#8dddd2',side:THREE.BackSide,transparent:true,opacity:.10,depthWrite:false}));tilt.add(airyRim);
+ let globeElapsed=0;
+ function animateGlobe(dt,enabled){const frame=globeFrame(globeElapsed,dt,enabled);globeElapsed=frame.elapsed;globe.rotation.y=frame.angle;levitation.position.y=frame.height;return frame.angle}
  for(const c of DINING_CHAIRS){
   const chair=group(base,c.x,0,c.z);chair.rotation.y=c.yaw;chair.name='Ivory upholstered dining chair';
   finishedBox(chair,0,.44,0,.66,.17,.62,'#5a3f31','walnut',.035);
@@ -188,5 +194,5 @@ export function buildExtension(p,api){
  // First-person cutaway ceiling, restrained warm recessed strips.
  const shell=group(base);shell.visible=false;panorama.push(panoramicWindow(shell,0,EXT_FRONT+.025,13.85,Math.PI,skyTexture));panorama.push(panoramicWindow(shell,6.96,mid,galleryDepth-.15,-Math.PI/2,skyTexture));const ceiling=box(shell,0,3.58,(front+back)/2,14.04,.12,d,'#d9d7ce');ceiling.castShadow=false;
  for(const x of [-5.5,-.3,4.5])for(const z of [7.05,10.1,13.2,15.6]){const m=box(shell,x,3.49,z,1.85,.02,.21,'#fff1d9');m.material=new THREE.MeshStandardMaterial({color:'#fff0d5',emissive:'#ffe0b5',emissiveIntensity:.65});m.castShadow=false}
- return {drawMedia:media.draw,pick:media.pick,panorama,setShell:v=>shell.visible=v};
+ return {drawMedia:media.draw,animateGlobe,pick:media.pick,panorama,setShell:v=>shell.visible=v};
 }
